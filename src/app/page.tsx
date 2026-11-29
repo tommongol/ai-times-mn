@@ -43,7 +43,7 @@ const homeJsonLd = {
 };
 
 export default function HomePage() {
-  const cards = ARTICLES.map(toArticleCard);
+  const cards = ARTICLES.filter((article) => !article.hideFromHomepage).map(toArticleCard);
   const { mainLead, reviewLead } = selectFeaturedArticles(cards);
   const leadIds = new Set([mainLead?.id, reviewLead?.id].filter(Boolean));
   const remaining = cards.filter((a) => !leadIds.has(a.id));

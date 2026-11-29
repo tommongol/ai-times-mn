@@ -26,6 +26,7 @@ export interface NewsArticle {
   coverImage: string;
   imageCaption?: string;
   isMainLead?: boolean;
+  hideFromHomepage?: boolean;
   isHot?: boolean;
   previewImages?: string[];
   summary: string;
