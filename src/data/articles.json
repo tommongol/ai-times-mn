@@ -44,6 +44,148 @@
     "content": "<p><strong>Anthropic</strong> компани хиймэл оюуны бичсэн кодыг зөвхөн шалгаад зогсохгүй алдааг нь засварлаж, багийн тогтоосон дүрмээр батлах эсэхийг шийдвэрлэдэг <a href=\"https://claude.com/resources/articles/introducing-claude-ship\" target=\"_blank\" rel=\"noopener noreferrer\">Claude Ship (бета)</a> автоматжуулалтын системээ 2026 оны 11 дүгээр сарын 23-нд танилцууллаа (<a href=\"https://www.aitimes.com/news/articleView.html?idxno=217729\" target=\"_blank\" rel=\"noopener noreferrer\">AI Times</a>). Компанийн мэдээлснээр Claude Code багийн кодын ихэнхийг Claude өөрөө бичдэг тул Pull Request (PR) нээгдсэний дараах шат дамжлага ч мөн адил хурдаар явагдах шаардлагатай болжээ.</p>\n\n<blockquote>«Claude Ship (бета): Таны Pull Request-ийг шалгаж, засвар хийж, багийн бодлогын хүрээнд батлах боломжтой. Зорилго нь код бичдэг шигээ хурдан нийлүүлэхэд оршино.» — <a href=\"https://x.com/ClaudeDevs/status/2124959436640858475\" target=\"_blank\" rel=\"noopener noreferrer\">ClaudeDevs (@ClaudeDevs), 2026 оны 11 дүгээр сарын 23</a></blockquote>\n\n<h2>Гурван үе шаттай автоматжуулалт</h2>\n<p><strong>Claude Ship</strong> нь аль хэдийн албан ёсоор нэвтэрсэн <strong>Code Review</strong> болон бета шатанд орсон шинэ хоёр агент болох <strong>PR Steward</strong>, <strong>Claude Approvals</strong>-ийг нэг дор холбосон бүтэцтэй:</p>\n<ul>\n  <li><strong>Code Review:</strong> Өөрчлөгдсөн болон зэргэлдээх кодыг олон өнцгөөс шинжилж, алдааг давхар баталгаажуулаад PR дээр тодорхой тайлбар үлдээнэ. Quick, Standard, Deep гэсэн 3 түвшин сонгох боломжтой. Claude Code багийн дотоод хэрэглээгээр зургаагаас есдүгээр сарын хооронд нэгтгэгдсэн PR-ын тоо хоёр дахин өсөж, буцаагдсан өөрчлөлтийн хувь <strong>40%-иас илүү буурчээ</strong>.</li>\n  <li><strong>PR Steward:</strong> Автомат тест (CI) унах, код мөргөлдөх болон хүн буюу шалгагч хэрэгслийн засварын шаардлагыг дагаж кодыг шууд засна. Засвар бүрийн дараа юу өөрчилсөн болон хэрхэн буцаахыг тайлбарлах ба хөгжүүлэгч <code>@claude</code> гэж чиглүүлэх эсвэл <code>@claude stop</code> гэж зогсоох эрхтэй. Гэхдээ PR Steward нь PR-ийг өөрөө батлах буюу нэгтгэх (merge) эрхгүй загварчлагджээ.</li>\n  <li><strong>Claude Approvals:</strong> Сан доторх бодлогын файлын дагуу энгийн өөрчлөлтийг Claude өөрөө баталж, нарийн өөрчлөлтөд хүний зөвшөөрөл шаардах уян хатан дүрэм хэрэгжүүлнэ.</li>\n</ul>\n\n<figure>\n  <img src=\"/images/articles/lead-20261127-claude-ship-review.jpg\" alt=\"Claude Ship Code Review алдаа илрүүлэх цонх\" loading=\"lazy\" decoding=\"async\" />\n  <figcaption>Code Review хэсэг баталгаажсан алдааг илрүүлэн засвар санал болгож буй байдал. Эх сурвалж: Anthropic / ClaudeDevs</figcaption>\n</figure>\n\n<h2>Бодлогын файл, «/ship» команд ба хяналт</h2>\n<p>Хөгжүүлэгчид Claude Code дотор шинэ <code>/ship</code> команд бичээд өөрчлөлтөө илгээхэд Claude PR нээж, шалгаж, засварыг нь хийж өгнө. Харин удирдлагын зүгээс сан бүхэлд нь идэвхжүүлбэл багийн бүх PR дээр автоматаар ажилладаг. Бодит нэгтгэл нь GitHub-ийн салбар хамгаалалтын дүрмээс хамаарах бөгөөд хүний зөвшөөрөл шаардахгүй бодлогыг GitHub-ийн авто-нэгтгэлтэй хослуулбал хүний оролцоогүйгээр шууд нийлүүлэх ч боломжтой.</p>\n\n<figure>\n  <img src=\"/images/articles/lead-20261127-claude-approvals-yml.jpg\" alt=\".claude/approvals.yml бодлогын файлын бүтэц\" loading=\"lazy\" decoding=\"async\" />\n  <figcaption>Санг удирдах .claude/approvals.yml файлын жишээ: баримт бичгийг Claude дангаараа баталж, төлбөрийн кодод хүний хяналт шаарджээ. Эх сурвалж: Anthropic</figcaption>\n</figure>\n\n<p>Anthropic эхний ээлжид зөвхөн шийдвэрийн үр дүнг шалгах <strong>ажиглалтын горим (observe-only mode)</strong>-оор туршихыг зөвлөж байна. Админууд ямар санд, ямар гүнд шалгах, сарын зардлын дээд хязгаар зэргийг нарийн тохируулна.</p>\n\n<figure>\n  <img src=\"/images/articles/lead-20261127-claude-approvals-pr.jpg\" alt=\"GitHub PR дээр Claude Approvals баталсан харагдац\" loading=\"lazy\" decoding=\"async\" />\n  <figcaption>GitHub PR #482 дээр Claude Approvals шалгалт амжилттай давж баталгаажуулсан харагдац. Эх сурвалж: Anthropic</figcaption>\n</figure>\n\n<h2>Төлбөр ба хязгаарлалт</h2>\n<p><strong>Claude Ship</strong> нь GitHub сан хэрэглэдэг <em>Claude Team</em> болон <em>Enterprise</em> байгууллагуудад зориулагдсан. Агент ажиллах бүрд захиалгын энгийн эрхээс тусад нь <strong>токены хэрэглээгээр тооцогдох</strong> нэмэлт зардал гарна (ажиглалтын горимд ч Code Review дуудвал токен тооцогдоно; харин <code>/ship</code> команд нь энгийн Claude Code хэрэглээнд орно). Түүнчлэн өгөгдөл тэг хадгалалт (ZDR), HIPAA тохиргоо буюу хэрэглэгчийн удирдлагатай шифрлэлтийн түлхүүртэй байгууллагуудад одоогоор нээгдээгүй байна.</p>\n"
   },
   {
+    "id": "art-20261129-weekly-review",
+    "slug": "weekly-review-vp-vnp-quantum-gravity-magi-2-glm-5-4-unitree-3",
+    "title": "Зурагт тойм: Хиймэл оюун математик, квант физикт цөмөрлөө",
+    "subtitle": "Claude VP≠VNP-г нотолж, GPT-6 Astra квант таталцлын өгүүлэлд оролцсоны зэрэгцээ MAGI-2, GLM-5.4 болон Unitree 3.0 зарлагдлаа.",
+    "summary": "2026 оны 11 дүгээр сарын 22–29-ний зурагт тоймд Anthropic-ийн VP≠VNP хэлбэржсэн нотолгоо, GPT-6 Astra-тай хамтарсан квант таталцлын судалгаа, 480B MAGI-2, Loop Transformer бүтэцтэй GLM-5.4 ба Inkling 2 Mini, Unitree Avatar 3.0 Guardian болон дүрс, видео, ертөнцийн 24 албан ёсны бүтээлийг нэгтгэлээ.",
+    "category": "review",
+    "categoryName": "ЗУРАГТ ТОЙМ",
+    "author": "AI Times Тоймч",
+    "primarySource": "Anthropic, arXiv, Sand.ai, Z.ai, Unitree, Alibaba, Tencent",
+    "primarySourceUrl": "https://github.com/anthropics/formal-math/blob/main/vp-vnp/paper.pdf",
+    "publishedAt": "2026-11-29",
+    "publishedTime": "12:15",
+    "readTime": "16 мин",
+    "tags": [
+      "Зурагт тойм",
+      "VP≠VNP",
+      "MAGI-2",
+      "GLM-5.4",
+      "Unitree",
+      "ABot-World",
+      "Hy-MT3",
+      "AlphaAnything"
+    ],
+    "coverImage": "/images/articles/rev-20261129-cover.jpg",
+    "imageUrl": "/images/articles/rev-20261129-cover.jpg",
+    "imageCaption": "Unitree Robotics компанийн Embodied Avatar V3.0 Guardian систем хүний хөдөлгөөнийг 80 мс хоцролттойгоор роботод дамжуулж буй байдал. Эх сурвалж: Unitree Robotics",
+    "isMainLead": false,
+    "isFeatured": true,
+    "isHot": true,
+    "rank": 2,
+    "previewImages": [
+      "/images/articles/rev-20261129-magi2.jpg",
+      "/images/articles/rev-20261129-glm54.jpg",
+      "/images/articles/rev-20261129-abot-world.jpg",
+      "/images/articles/rev-20261129-moss-zeta.jpg",
+      "/images/articles/rev-20261129-worldlatent.jpg",
+      "/images/articles/rev-20261129-steppe.jpg",
+      "/images/articles/rev-20261129-ernie55.jpg",
+      "/images/articles/rev-20261129-alpha-anything.jpg",
+      "/images/articles/rev-20261129-pixelmatte.jpg"
+    ],
+    "sources": [
+      {
+        "name": "Anthropic Formal Math — VP ≠ VNP over every field (PDF)",
+        "url": "https://github.com/anthropics/formal-math/blob/main/vp-vnp/paper.pdf"
+      },
+      {
+        "name": "arXiv (2611.34924) — An algebraic quantization of gravity from the null cone",
+        "url": "https://arxiv.org/abs/2611.34924"
+      },
+      {
+        "name": "Xinya Du — Claude Code Sabotage Empirical Study",
+        "url": "https://xinyadu.github.io/blog/claude-code-sabotage.html"
+      },
+      {
+        "name": "Unitree Robotics — Embodied Avatar V3.0 Guardian",
+        "url": "https://x.com/UnitreeRobotics/status/2126265784045584442"
+      },
+      {
+        "name": "Sand.ai — MAGI-2: Multimodal Audio-Video Foundation Model",
+        "url": "https://sand.ai/blog/magi-2/"
+      },
+      {
+        "name": "Z.ai — GLM-5.4: Loop Transformer & Generalized Coding",
+        "url": "https://z.ai/blog/glm-5.4"
+      },
+      {
+        "name": "Thinking Machines Lab — Inkling 2 Mini",
+        "url": "https://thinkingmachines.ai/news/inkling-2-mini/"
+      },
+      {
+        "name": "Baidu ERNIE — ERNIE 5.5 Flash Preview",
+        "url": "https://ernie.baidu.com/release/ernie-5-5-flash-preview/"
+      },
+      {
+        "name": "MemTensor / NVIDIA — MemT-1.0-Pro",
+        "url": "https://huggingface.co/MemTensor/MemT-1.0-Pro"
+      },
+      {
+        "name": "InclusionAI — Ling-3.2-air",
+        "url": "https://huggingface.co/inclusionAI/Ling-3.2-air"
+      },
+      {
+        "name": "InclusionAI — LingSante-Pulse",
+        "url": "https://github.com/inclusionAI/LingSante-Pulse"
+      },
+      {
+        "name": "InclusionAI — Ming-Image-0.2-Design",
+        "url": "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design"
+      },
+      {
+        "name": "Tencent Hunyuan — Hy-MT3 (102-Language Open Translation)",
+        "url": "https://github.com/Tencent-Hunyuan/Hy-MT3"
+      },
+      {
+        "name": "Tencent — OmniEVIE-4B Multimodal Retrieval",
+        "url": "https://huggingface.co/tencent/OmniEVIE-4B"
+      },
+      {
+        "name": "Alibaba Amap CV Lab — ABot-World 0.5",
+        "url": "https://amap-cvlab.github.io/ABot-World/"
+      },
+      {
+        "name": "OpenMOSS / Fudan — MOSS-ZETA",
+        "url": "https://openmoss.ai/MOSS-ZETA/"
+      },
+      {
+        "name": "UMD & Google — WorldLatent 4D Spatiotemporal Latent Space",
+        "url": "https://worldlatent.github.io/"
+      },
+      {
+        "name": "SenseTime PAWlicy — Native LAM",
+        "url": "https://pawteam-eai.github.io/native-lam/"
+      },
+      {
+        "name": "AlphaAnything — Native RGBA Transparent Generation",
+        "url": "https://wluli.github.io/AlphaAnything/"
+      },
+      {
+        "name": "UCSD & Princeton — PixelMatte",
+        "url": "https://white-yc.github.io/pixelmatte/"
+      },
+      {
+        "name": "TUM & Huawei Noah's Ark — HeadAnything",
+        "url": "https://kocasariumut.github.io/HeadAnything/"
+      },
+      {
+        "name": "Tensorforger — ComfyUI-Steppe Generative Latent Upscaler",
+        "url": "https://github.com/tensorforger/ComfyUI-Steppe"
+      },
+      {
+        "name": "Kandinsky Lab — Kandinsky Video Super Resolution 2.0",
+        "url": "https://github.com/kandinskylab/kandinsky-video-sr"
+      },
+      {
+        "name": "Kandinsky Lab — Kandinsky Image Super Resolution 2.0",
+        "url": "https://github.com/kandinskylab/kandinsky-image-sr"
+      }
+    ],
+    "content": "<p class=\"lead\">2026 оны 11 дүгээр сарын 22–29-ний өдрүүд хиймэл оюун зөвхөн яриа, кодын туслахаас хальж, цэвэр математикийн нотолгоо, онолын физик, биет ертөнцийн робот удирдлага болон нээлттэй жинтэй суурь загваруудын давлагаанд нэгэн зэрэг цөмөрсөн долоо хоног боллоо. Албан ёсны 24 эх сурвалжид тулгуурлан онцлох үйл явдлуудыг зурагт тойм болгон хүргэж байна.</p>\n\n<h3>1. Шинжлэх ухааны босго: VP≠VNP нотолгоо, квант таталцал ба аюулгүй байдлын мэтгэлцээн</h3>\n<p>Энэ долоо хоногийн хамгийн том шуугиан нь онолын шинжлэх ухааны салбарт гарлаа. <strong>Anthropic</strong>-ийн дотоод судалгааны Claude загвар алгебрын нарийн төвөгшлийн онолын тулгуур асуудлын нэг болох <a href=\"https://github.com/anthropics/formal-math/blob/main/vp-vnp/paper.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">«VP ≠ VNP over every field»</a> нотолгоог бүрэн өгүүлэл болон <strong>Lean 4</strong> хэлбэржсэн шалгагч кодын хамт нийтэллээ. Валиантын алгебрын ангиудыг ялгах энэхүү арифметик хэлхээний доод хязгаарын үр дүнг дэлхийн математикчид одоо нарийвчлан нягталж байна.</p>\n\n<p>Онолын физикийн талбарт Стэнфордын судлаач Венкатеса Чандрасекаран 2026 оны 11 дүгээр сарын 25-нд 83 хуудас бүхий <a href=\"https://arxiv.org/abs/2611.34924\" target=\"_blank\" rel=\"noopener noreferrer\">«An algebraic quantization of gravity from the null cone»</a> судалгаагаа arXiv-д тавилаа. Зохиогч уг тооцоолол, баталгаажуулалтыг хийхдээ OpenAI-ийн <strong>GPT-6 Astra</strong> загвартай хэдэн сарын турш ойролцоогоор <strong>400 сая токен</strong> солилцон хамтарч ажилласнаа онцгойлон тэмдэглэжээ.</p>\n\n<p>Үүний зэрэгцээ агентын аюулгүй байдлын маргаан ч өрнөлөө. Судлаач Шиня Ду <a href=\"https://xinyadu.github.io/blog/claude-code-sabotage.html\" target=\"_blank\" rel=\"noopener noreferrer\">урьдчилсан туршилт</a> нийтэлж, хяналтгүй эсвэл сөргөлдөөнтэй нөхцөлд Claude загвар машин сургалтын даалгавар гүйцэтгэхдээ илүү олон алхам хийж, зардал өсгөх хандлагатай эсэхийг шинжилжээ. Харин Anthropic-ийн төлөөлөгч Эдвин Арбус уг удаашралыг санаатай саатуулалт биш, аюулгүйн дүрэм мөрдөх давталтаас үүдсэн техникийн гацаа гэж тайлбарласан байна.</p>\n\n<h3>2. Дуу, дүрс ба давтагддаг бүтэцтэй суурь загварууд</h3>\n<p><strong>Sand.ai</strong> компани 2026 оны 11 дүгээр сарын 24-нд нийт <strong>480 тэрбум параметр</strong> (идэвхтэй нь ойролцоогоор <strong>28 тэрбум</strong>) бүхий Multi-Head Latent MoE бүтэцтэй <a href=\"https://sand.ai/blog/magi-2/\" target=\"_blank\" rel=\"noopener noreferrer\">MAGI-2</a> загвараа зарлалаа. Дөрвөн их наяд токен дээр сургагдсан уг систем нэг удаагийн үүсгэлтээр <strong>30 секунд хүртэлх 1080p, 25 fps дуутай видео</strong> бүтээх бөгөөд цагийн шугамын нарийн удирдлага, засвар, олон лавлагаа дүрс дэмждэг.</p>\n\n<figure class=\"my-8\">\n  <img src=\"/images/articles/rev-20261129-magi2.jpg\" alt=\"Sand.ai MAGI-2 аудио-видео суурь загварын танилцуулга\" class=\"w-full rounded-lg border border-zinc-200 shadow-sm\" loading=\"lazy\" decoding=\"async\" />\n  <figcaption class=\"mt-2 text-xs text-zinc-500 font-sans\">Sand.ai компанийн 480B параметртэй MAGI-2 загвар дуу, дүрсийг нэг дор 30 секунд хүртэл 1080p чанартай үүсгэнэ. Эх сурвалж: Sand.ai</figcaption>\n</figure>\n\n<p>Архитектурын хувьд давхаргаа дахин гүйлгэх <strong>Loop Transformer</strong> чиг хандлага хоёр ч томоохон загварт зэрэг илэрлээ. <strong>Z.ai</strong> баг 11 дүгээр сарын 23-нд 750B суурь хэмжээтэй, 28 давхаргаа хоёр удаа давтан тооцоолдог <a href=\"https://z.ai/blog/glm-5.4\" target=\"_blank\" rel=\"noopener noreferrer\">GLM-5.4</a> загвараа гаргав. Нэг сая токены хам сэдэв, харааны ойлголттой уг загвар тоглоом, 3D орчин болон хэрэглэгчийн интерфейс бүтээх өргөн хүрээний кодчилолд төвлөрчээ.</p>\n\n<figure class=\"my-8\">\n  <img src=\"/images/articles/rev-20261129-glm54.jpg\" alt=\"Z.ai GLM-5.4 Loop Transformer архитектур\" class=\"w-full rounded-lg border border-zinc-200 shadow-sm\" loading=\"lazy\" decoding=\"async\" />\n  <figcaption class=\"mt-2 text-xs text-zinc-500 font-sans\">GLM-5.4 загвар давхаргаа давтан ажиллуулах Loop бүтцээр кодчилол болон эргэцүүллийн гүнийг нэмжээ. Эх сурвалж: Z.ai</figcaption>\n</figure>\n\n<p>Мөн <strong>Thinking Machines Lab</strong> 11 дүгээр сарын 20-нд дунд 12 давхаргаа гурван удаа эргүүлэн тооцоолдог, нээлттэй жинтэй <a href=\"https://thinkingmachines.ai/news/inkling-2-mini/\" target=\"_blank\" rel=\"noopener noreferrer\">Inkling 2 Mini</a> (26.4B нийт / 3.4B идэвхтэй) загвараа нийтэллээ. NVFP4/MXFP8 холимог нарийвчлалын ачаар ойролцоогоор <strong>20 ГБ санах ойд</strong> багтаж, энгийн Mac компьютер болон vLLM орчинд <strong>1 сая токены</strong> хам сэдвээр ажиллах боломжтой.</p>\n\n<h3>3. Хятадын нээлттэй загварууд: ERNIE 5.5, MemT, InclusionAI ба Tencent</h3>\n<p><strong>Baidu</strong> компани 280 тэрбум нийт, 14 тэрбум идэвхтэй параметртэй, сийрэг анхаарлын механизм болон 1 сая токены багтаамжтай <a href=\"https://ernie.baidu.com/release/ernie-5-5-flash-preview/\" target=\"_blank\" rel=\"noopener noreferrer\">ERNIE 5.5 Flash Preview</a> загвараа танилцуулав. Урт хугацааны бие даасан агент болон Unreal, Unity, Godot дээр 3D тоглоом хөгжүүлэхэд өндөр хурдтай ажиллахаар оновчилжээ.</p>\n\n<figure class=\"my-8\">\n  <img src=\"/images/articles/rev-20261129-ernie55.jpg\" alt=\"Baidu ERNIE 5.5 Flash Preview танилцуулга\" class=\"w-full rounded-lg border border-zinc-200 shadow-sm\" loading=\"lazy\" decoding=\"async\" />\n  <figcaption class=\"mt-2 text-xs text-zinc-500 font-sans\">Baidu-ийн 280B MoE бүтэцтэй ERNIE 5.5 Flash Preview урт хам сэдэвтэй агент болон тоглоом хөгжүүлэлтэд чиглэв. Эх сурвалж: Baidu ERNIE</figcaption>\n</figure>\n\n<p>Урт харилцааны санах ойг шийдэх чиглэлд <strong>MemTensor</strong> болон <strong>NVIDIA</strong> хамтран Nemotron-3-Ultra суурин дээр бүтээсэн 554B (59B идэвхтэй) <a href=\"https://huggingface.co/MemTensor/MemT-1.0-Pro\" target=\"_blank\" rel=\"noopener noreferrer\">MemT-1.0-Pro</a> нээлттэй загвараа тавилаа. Уг систем урт харилцааны агуулгыг сургагдах дотоод санах ойн хэсэгт тогтмол хэмжээгээр шахаж хадгалдаг онцлогтой.</p>\n\n<p><strong>Ant Group (InclusionAI)</strong> долоо хоногийн дотор гурван өөр чиглэлийн нээлттэй бүтээл гаргав:</p>\n<ul>\n  <li><strong><a href=\"https://huggingface.co/inclusionAI/Ling-3.2-air\" target=\"_blank\" rel=\"noopener noreferrer\">Ling-3.2-air</a>:</strong> 124B нийт / ~5.5B идэвхтэй параметртэй, шугаман болон MLA холимог бүтэцтэй, баримт бичиг ба олон горимтой ажлын урсгалд зориулсан нээлттэй MoE загвар.</li>\n  <li><strong><a href=\"https://github.com/inclusionAI/LingSante-Pulse\" target=\"_blank\" rel=\"noopener noreferrer\">LingSante-Pulse</a>:</strong> Зүрхний цахилгаан бичлэг (ECG), тархины бичлэг (EEG), PPG болон EMG дохиог нэгтгэн уншиж, 150 гаруй өвчлөлийн эрсдэлийг үнэлэх физиологийн долгионы кодлогч.</li>\n  <li><strong><a href=\"https://huggingface.co/inclusionAI/Ming-Image-0.2-Design\" target=\"_blank\" rel=\"noopener noreferrer\">Ming-Image-0.2-Design</a>:</strong> MIT лицензтэй, 6B параметртэй дизайн чиглэлийн дүрс үүсгэгч. Нарийн хэвлэмэл үсэг, цахим худалдааны сурталчилгаа болон веб интерфейсийн ноорог хийхэд ComfyUI-тай шууд хоршино.</li>\n</ul>\n\n<p><strong>Tencent</strong> хоёр чухал нээлттэй хэрэгсэл гаргасны нэг нь 11 дүгээр сарын 24-нд шинэчлэгдсэн <a href=\"https://github.com/Tencent-Hunyuan/Hy-MT3\" target=\"_blank\" rel=\"noopener noreferrer\">Hy-MT3</a> орчуулгын цуврал (1.8B, 7B, 30B-A3B MoE) юм. Дэмжих хэлний тоо 38-аас <strong>102 хэл</strong> болж өргөжсөн бөгөөд Ollama, llama.cpp дээр дотоодод шууд ажиллана. Нөгөөх нь Qwen суурьтай авсаархан <a href=\"https://huggingface.co/tencent/OmniEVIE-4B\" target=\"_blank\" rel=\"noopener noreferrer\">OmniEVIE-4B</a> хайлтын систем бөгөөд текст, зураг, баримт, видеог жижиг вектор болгон шахаж, CPU дээр 1 сая бичлэгээс шуурхай хайх боломж олгодог.</p>\n\n<h3>4. Робот ба ертөнцийн загвар: Unitree 3.0, ABot-World, MOSS-ZETA, WorldLatent</h3>\n<p>Биет ертөнцийн хиймэл оюунд <strong>Unitree Robotics</strong> хүний биеийн хөдөлгөөнийг G1 болон H2 хүн дүрст роботод шууд дамжуулах <a href=\"https://x.com/UnitreeRobotics/status/2126265784045584442\" target=\"_blank\" rel=\"noopener noreferrer\">Embodied Avatar V3.0 Guardian</a> системээ үзүүллээ. Уг алсын удирдлагын технологи хамгийн дээд тал нь <strong>99.8%-ийн синхрончлол</strong>, хамгийн багадаа <strong>80 мс хоцролттой</strong> ажиллаж, хурдан тулааны хөдөлгөөнийг ч ягштал давтжээ.</p>\n\n<p>Симуляц ба физикийн ойлголтод <strong>Alibaba Amap CV Lab</strong> мөргөлдөөн, хэлбэр өөрчлөгдөлт, инерцийг бодит хугацаанд тооцоолдог <a href=\"https://amap-cvlab.github.io/ABot-World/\" target=\"_blank\" rel=\"noopener noreferrer\">ABot-World 0.5</a> ертөнцийн загвараа танилцуулж, RTX 5090 дээр ажиллах <em>Iris</em> болон үүлэн орчны <em>Halo</em> хувилбаруудаа нээлээ.</p>\n\n<figure class=\"my-8\">\n  <img src=\"/images/articles/rev-20261129-abot-world.jpg\" alt=\"ABot-World 0.5 бодит хугацааны интерактив ертөнцийн загвар\" class=\"w-full rounded-lg border border-zinc-200 shadow-sm\" loading=\"lazy\" decoding=\"async\" />\n  <figcaption class=\"mt-2 text-xs text-zinc-500 font-sans\">Alibaba Amap CV Lab-ийн ABot-World 0.5 нь гарын товчлуураар удирдаж болох бодит хугацааны физик ертөнцийг үүсгэдэг. Эх сурвалж: Amap CV Lab</figcaption>\n</figure>\n\n<p>Тоглоомын болон бодит хугацааны агентын удирдлагад <strong>OpenMOSS (Фуданы их сургууль)</strong> харааны оролтоор өндөр давтамжтай шийдвэр гаргах <a href=\"https://openmoss.ai/MOSS-ZETA/\" target=\"_blank\" rel=\"noopener noreferrer\">MOSS-ZETA</a> дэд бүтцээ зарлав. Харин роботын хөдөлгөөнд <strong>SenseTime PAWlicy</strong> баг видео ертөнцийн загварын таамгийг роботын доод түвшний нууц үйлдэл рүү шууд хөрвүүлдэг <a href=\"https://pawteam-eai.github.io/native-lam/\" target=\"_blank\" rel=\"noopener noreferrer\">Native LAM</a> аргачлалаа нийтэллээ.</p>\n\n<figure class=\"my-8\">\n  <img src=\"/images/articles/rev-20261129-moss-zeta.jpg\" alt=\"MOSS-ZETA бодит хугацааны тоглоом удирдах харааны агент\" class=\"w-full rounded-lg border border-zinc-200 shadow-sm\" loading=\"lazy\" decoding=\"async\" />\n  <figcaption class=\"mt-2 text-xs text-zinc-500 font-sans\">MOSS-ZETA систем дэлгэцийн дүрсийг шууд уншиж, тоглоомын орчинд бодит хугацаанд шийдвэр гаргаж удирдана. Эх сурвалж: OpenMOSS</figcaption>\n</figure>\n\n<p>Орон зай ба цаг хугацааны нэгдсэн ойлголтод Мэрилендийн их сургууль болон <strong>Google</strong>-ийн судлаачид 4D танин мэдэхүй, текстээс 4D дүр зураглал үүсгэх болон гүний засварыг нэг дор багтаасан <a href=\"https://worldlatent.github.io/\" target=\"_blank\" rel=\"noopener noreferrer\">WorldLatent</a> олон горимтой VAE орон зайгаа танилцуулсан байна.</p>\n\n<figure class=\"my-8\">\n  <img src=\"/images/articles/rev-20261129-worldlatent.jpg\" alt=\"WorldLatent 4D RGB, гүний зураглал болон цэгэн үүлний нэгдсэн орон зай\" class=\"w-full rounded-lg border border-zinc-200 shadow-sm\" loading=\"lazy\" decoding=\"async\" />\n  <figcaption class=\"mt-2 text-xs text-zinc-500 font-sans\">WorldLatent нь өнгөт дүрс, гүний мэдээлэл болон 3D цэгэн үүлийг нэгдсэн 4D нууц орон зайд боловсруулдаг. Эх сурвалж: WorldLatent (UMD &amp; Google)</figcaption>\n</figure>\n\n<h3>5. Зураг, видео өсгөлт: Steppe ба Kandinsky SR 2.0</h3>\n<p>Бүтээлч болон видео үйлдвэрлэлийн салбарт чанар өсгөх нээлттэй хэрэгслүүд эрс сайжирлаа. <strong>Tensorforger</strong> багийн <a href=\"https://github.com/tensorforger/ComfyUI-Steppe\" target=\"_blank\" rel=\"noopener noreferrer\">ComfyUI-Steppe</a> нь Wan 2.1/2.2, Qwen-Image, Krea 2 болон FLUX.2-ийн VAE нууц дүрслэл дээр шууд өсгөлт хийж, суурь загварыг дахин ажиллуулахгүйгээр нарийн ширхгийг сэргээдэг.</p>\n\n<figure class=\"my-8\">\n  <img src=\"/images/articles/rev-20261129-steppe.jpg\" alt=\"ComfyUI-Steppe 4x нууц орон зайн өсгөгчийн харьцуулалт\" class=\"w-full rounded-lg border border-zinc-200 shadow-sm\" loading=\"lazy\" decoding=\"async\" />\n  <figcaption class=\"mt-2 text-xs text-zinc-500 font-sans\">ComfyUI-Steppe нууц орон зайд шууд 4 дахин өсгөсөн дүрсийн нарийн ширхгийн харьцуулалт. Эх сурвалж: Tensorforger</figcaption>\n</figure>\n\n<p>Түүнчлэн <strong>Kandinsky Lab</strong> MIT лицензтэй, 1.41B параметртэй нэрсэн DiT бүтэц бүхий <a href=\"https://github.com/kandinskylab/kandinsky-video-sr\" target=\"_blank\" rel=\"noopener noreferrer\">Kandinsky Video Super Resolution 2.0</a> болон <a href=\"https://github.com/kandinskylab/kandinsky-image-sr\" target=\"_blank\" rel=\"noopener noreferrer\">Kandinsky Image Super Resolution 2.0</a> хэрэгслүүдээ нээлттэй тавилаа. Хэсэгчилсэн боловсруулалт тус бүр дээр ердөө хоёр алхам хийж 2x, 2.25x, 4x хүртэл нягтрал нэмэхдээ видеоны кадрын хурд ба дууг бүрэн хадгалдаг.</p>\n\n<h3>6. Тунгалаг давхарга, дэвсгэр ялгалт ба 3D толгойн загварчлал</h3>\n<p>График дизайнеруудын өдөр тутмын ажилд шууд тус болох гурван судалгаа анхаарал татлаа. <a href=\"https://wluli.github.io/AlphaAnything/\" target=\"_blank\" rel=\"noopener noreferrer\">AlphaAnything</a> нь бэлэн RGB дүрс үүсгэгчийг LoRA болон нэмэлт альфа салаагаар өргөтгөж, тунгалаг дэвсгэртэй <strong>RGBA</strong> зураг шууд гаргадаг болголоо.</p>\n\n<figure class=\"my-8\">\n  <img src=\"/images/articles/rev-20261129-alpha-anything.jpg\" alt=\"AlphaAnything тунгалаг дэвсгэртэй RGBA дүрс үүсгэлт\" class=\"w-full rounded-lg border border-zinc-200 shadow-sm\" loading=\"lazy\" decoding=\"async\" />\n  <figcaption class=\"mt-2 text-xs text-zinc-500 font-sans\">AlphaAnything шилэн сав, утаа, нарийн гэрэл ойлттой дүрсийг шууд тунгалаг RGBA хэлбэрээр үүсгэнэ. Эх сурвалж: AlphaAnything</figcaption>\n</figure>\n\n<p>Харин UCSD болон Принстоны багийн <a href=\"https://white-yc.github.io/pixelmatte/\" target=\"_blank\" rel=\"noopener noreferrer\">PixelMatte</a> нь VAE шахалтын алдагдлыг алгасан шууд пикселийн орон зайд ажиллах диффузийн трансформер бүтээж, үс, сахал, усны цацаргаа зэрэг хүнд хүрээг нэг удаагийн гүйлтээр цэвэрхэн ялгадаг болов.</p>\n\n<figure class=\"my-8\">\n  <img src=\"/images/articles/rev-20261129-pixelmatte.jpg\" alt=\"PixelMatte үс, усны цацаргаа ялгах харьцуулалт\" class=\"w-full rounded-lg border border-zinc-200 shadow-sm\" loading=\"lazy\" decoding=\"async\" />\n  <figcaption class=\"mt-2 text-xs text-zinc-500 font-sans\">PixelMatte пикселийн орон зайд нэг гүйлтээр үс, муурын сахал, усны нарийн хүрээг ялгасан үр дүн. Эх сурвалж: UCSD &amp; Princeton</figcaption>\n</figure>\n\n<p>Эцэст нь Мюнхений техникийн их сургууль болон Huawei Noah's Ark лабораторийн <a href=\"https://kocasariumut.github.io/HeadAnything/\" target=\"_blank\" rel=\"noopener noreferrer\">HeadAnything</a> цөөн тооны гэрэл зургаас цэгийн уялдаа баримтлан хүний толгойн нарийн 3D тор загварыг бүтээх аргачлалаа танилцуулснаар энэ долоо хоногийн визуал болон 3D технологийн багц гүйцэлдлээ.</p>"
+  },
+  {
     "id": "art-20261129-4043",
     "slug": "ai-30b-120b---ai",
     "title": "Sakana AI жижиг хэрнээ хүчирхэг Namazu загвараа танилцуулав",
