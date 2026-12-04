@@ -42,12 +42,12 @@
   {
     "id": "art-20261204-7423",
     "slug": "all-hands-on-deck-how-to-understand-the-nsas-and-big-techs-encryption-",
-    "title": "Шифрлэлтийн шинэ эрин: Квант аюулын дохио",
-    "subtitle": "АНУ-ын Үндэсний аюулгүй байдлын агентлаг болон технологийн аваргууд шифрлэлтийн стандартыг яаралтай шинэчлэхийг уриалав.",
+    "title": "NIST: Квантын дараах шифрлэлтэд шилжих ажлыг түргэтгэх хэрэгтэй",
+    "subtitle": "NIST одоогийн квантын дараах стандартуудаа найдвартай гэж үзэж, чухал системүүдийг түрүүлж шинэчлэхийг зөвлөв.",
     "category": "tech",
     "categoryName": "AI ТЕХНОЛОГИ",
-    "primarySource": "WIRED",
-    "primarySourceUrl": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOYVFsV2ZkczFyYXk5SnhNWUVoa3ZYM0JzaFlXRnlDR2d1OWoxdDlKWUVjMmxtMEVBTHZzaTlSZnY4VjMxaDRyWFpSa05kVktjMmNrdlRnTk5fUW5YbkpST19NUVJocVZYT2lsQjRndXlIY2xhYWc5TXpHQjMxWFpHRWhHN0t4UWJpTzJKS1R0dzFwdHNpdW9tZVN0RzFZbUZwd1ZlUzFmUU01SGs?oc=5",
+    "primarySource": "NIST",
+    "primarySourceUrl": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security",
     "publishedAt": "2026-12-04",
     "publishedTime": "20:30",
     "readTime": "5 мин унших",
@@ -61,16 +61,20 @@
     "rank": 2,
     "coverImage": "/images/articles/art-20261204-7423.jpg",
     "imageUrl": "/images/articles/art-20261204-7423.jpg",
-    "imageCaption": "Кибер аюулгүй байдлын инженерүүд мэдээллийн дэд бүтцийг шинэ түвшний шифрлэлтэд бэлтгэж байна.",
+    "imageCaption": "Квантын дараах шифрлэлтэд шилжих бэлтгэл. Сэдэвчилсэн зураг.",
     "isMainLead": false,
     "isFeatured": false,
     "isHot": true,
-    "summary": "Квант тооцоолол болон хиймэл оюуны хурдацтай хөгжил одоогийн хэрэглэж буй шифрлэлтийн системийг хэдхэн жилийн дотор үнэгүйдүүлэх эрсдэл үүсгэлээ. АНУ-ын Аюулгүй байдлын агентлаг (NSA) болон дэлхийн технологийн акулууд хамтран мэдээллийн аюулгүй байдлаа квантын дараах криптографийн шинэ стандартад яаралтай шилжүүлэхийг анхааруулж байна.",
-    "content": "<p class=\"lead\"><strong>Квант технологи болон хиймэл оюуны тооцоолох хүчин чадал огцом өсөж байгаа энэ үед дэлхий нийтийн интернэт харилцааг хамгаалдаг шифрлэлтийн үндэс суурь ганхаж эхэллээ.</strong> АНУ-ын Үндэсний аюулгүй байдлын агентлаг (NSA), Big Tech компаниудтай хамтран төрийн болон хувийн хэвшлийн бүх байгууллагыг кибер хамгаалалтаа квантын дараах үеийн стандартад яаралтай шилжүүлэхийг сануулж байна.</p><h3>Хуучин хамгаалалт нуран унах эрсдэл</h3><p>Өнөөдөр банк санхүү, хувийн мессеж, төрийн нууц мэдээллийг хамгаалж буй RSA болон бусад нийтийн түлхүүрт шифрлэлтүүд нь супер квант компьютерын өмнө хэдхэн минутад тайлагдах эмзэг байдалд оржээ. Кибер халдагчид одоогийн нууцалсан өгөгдлийг \"одоо хулгайлж, дараа нь тайлах\" стратегийг хэрэглэх болсон нь нэн яаралтай арга хэмжээ авах гол шалтгаан болж байна.</p><h3>Технологийн аваргуудын нэгдсэн уриалга</h3><p>Google, Apple, Microsoft тэргүүтэй компаниуд системдээ квантын дараах шифрлэлтийн протоколуудыг үе шаттай туршиж эхэллээ. Гэвч интернэт сүлжээний асар том дэд бүтцийг бүхэлд нь шинэчлэхэд олон жил шаардагдах тул төрийн зохицуулагчид болон бизнесийн байгууллагууд цаг алдалгүй хөдлөх хэрэгтэйг мэргэжилтнүүд цохон тэмдэглэв.</p>",
+    "summary": "АНУ-ын Стандарт, технологийн үндэсний хүрээлэн (NIST) 12-р сарын 3-нд квантын дараах стандартад шилжих ажлыг түргэтгэж, өндөр эрсдэлтэй системүүдийг тэргүүнд тавихыг зөвлөв. Квант компьютер өнөөдөр RSA-г хэдхэн минутад тайлж чаддаг гэх мэдээлэл батлагдаагүй.",
+    "content": "<p class=\"lead\"><a href=\"https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security\" target=\"_blank\" rel=\"noopener noreferrer\">NIST 12-р сарын 3-нд гаргасан мэдэгдэлдээ</a> Anthropic-ийн сүүлийн судалгааг үнэлээд, одоогийн квантын дараах криптографийн стандартуудын аюулгүй байдалд итгэлтэй хэвээр байгаагаа мэдэгдэв. Тус хүрээлэн өндөр эрсдэлтэй болон чухал системүүдийг эдгээр стандартад түрүүлж шилжүүлэхийг зөвлөжээ.</p><h3>RSA-д учрах эрсдэл нь ирээдүйнх</h3><p>Хангалттай хүчин чадалтай квант компьютер бий болбол RSA зэрэг өргөн хэрэглэдэг нийтийн түлхүүрийн зарим алгоритмын хамгаалалт алдагдах эрсдэлтэй. <a href=\"https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography\" target=\"_blank\" rel=\"noopener noreferrer\">NIST-ийн тайлбарт</a> үүнийг ирээдүйн эрсдэл гэж үзсэн. NIST одоогийн алгоритмуудыг хэрэглээнээс гаргах хугацааны төлөвлөгөөг шинэчилж байгаа бөгөөд 12-р сарын 3-ны мэдэгдэлд тодорхой шинэ огноо зарлаагүй.</p><p><em>Залруулга: Өмнөх хувилбарт квант компьютер RSA-г өнөөдөр хэдхэн минутад тайлж чадна гэж баталгаагүй мэдээлсэн. Үүнийг залруулав.</em></p>",
     "sources": [
       {
-        "name": "WIRED",
-        "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOYVFsV2ZkczFyYXk5SnhNWUVoa3ZYM0JzaFlXRnlDR2d1OWoxdDlKWUVjMmxtMEVBTHZzaTlSZnY4VjMxaDRyWFpSa05kVktjMmNrdlRnTk5fUW5YbkpST19NUVJocVZYT2lsQjRndXlIY2xhYWc5TXpHQjMxWFpHRWhHN0t4UWJpTzJKS1R0dzFwdHNpdW9tZVN0RzFZbUZwd1ZlUzFmUU01SGs?oc=5"
+        "name": "NIST: 12-р сарын 3-ны мэдэгдэл",
+        "url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security"
+      },
+      {
+        "name": "NIST: Квантын дараах криптограф гэж юу вэ?",
+        "url": "https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography"
       }
     ]
   },
@@ -214,12 +218,12 @@
   {
     "id": "art-20261203-7650",
     "slug": "do-not-ignore-this-tech-giants-sound-urgent-alarm-on-new-threats-to-en",
-    "title": "Шифрлэлтийн аюулгүй байдалд шинэ заналхийлэл тулгарлаа",
-    "subtitle": "Технологийн акулууд өгөгдөл хамгааллын системд учирч буй эрсдэлийг үл тоомсорлож болохгүйг анхааруулав.",
+    "title": "Технологийн найман компани квантын дараах стандартад шилжихийг дэмжив",
+    "subtitle": "Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, Oracle хамтарсан мэдэгдэл гаргав.",
     "category": "tech",
     "categoryName": "AI ТЕХНОЛОГИ",
-    "primarySource": "WIRED",
-    "primarySourceUrl": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOR2VEc0xzYzJVSm5RSEI1cFBzWk9SLVhtMkE1eFNPM1NXV3puekFkVE5tTHFqMVR4SUdmOExiNDBVS3UzZ2tvYnN5RWVHS2s5b0RoSEFPV0hkRElGNW9LYjVuY2JXSkg5U09tN3pISmNrenVQclF5UHZXMEI0eTVPNGNGUW43TU9YMVNCcmF1NDR0a1p6c2JpcmYwb3FJYkRMd3NCVk9MZ0tKX2M?oc=5",
+    "primarySource": "Найман компанийн хамтарсан мэдэгдэл",
+    "primarySourceUrl": "https://openai.com/index/joint-statement-post-quantum-cryptography/",
     "publishedAt": "2026-12-03",
     "publishedTime": "22:20",
     "readTime": "5 мин унших",
@@ -232,16 +236,16 @@
     "rank": 7,
     "coverImage": "/images/articles/art-20261203-7650.jpg",
     "imageUrl": "/images/articles/art-20261203-7650.jpg",
-    "imageCaption": "Технологийн компаниуд өгөгдөл шифрлэлтийг сулруулах аливаа алхам аюулгүй байдалд гамшиг дагуулна гэж мэдэгдлээ.",
+    "imageCaption": "Квантын дараах криптографийн стандарт. Сэдэвчилсэн зураг.",
     "isMainLead": false,
     "isFeatured": false,
     "isHot": false,
-    "summary": "Дэлхийн технологийн томоохон компаниуд болон кибер аюулгүй байдлын шинжээчид төгсгөл хоорондын шифрлэлтэд учирч буй шинэ эрсдэлүүдийн талаар нэгдсэн түгшүүр зарлалаа. AI болон тооцооллын хүчин чадал хурдтай нэмэгдэж буй өнөө үед өгөгдөл нууцлалын стандартыг сулруулах бодлого дэлхийн дижитал дэд бүтцэд ноцтой хохирол учруулж болзошгүйг сануулж байна.",
-    "content": "<p class=\"lead\"><strong>Дэлхийн технологийн тэргүүлэх компаниуд төгсгөл хоорондын шифрлэлтийн (end-to-end encryption) аюулгүй байдалд сүүлийн үед тулгарч буй сорилтуудын талаар ноцтой мэдэгдэл хийлээ.</strong> Хиймэл оюун болон дэвшилтэт тооцооллын аргууд хөгжихийн хэрээр өгөгдлийн сан, харилцаа холбооны нууцлалыг хамгаалдаг уламжлалт алгоритмуудад ихээхэн дарамт ирж байна.</p><h3>Нууцлалын стандартыг сулруулах эрсдэл</h3><p>Төрөл бүрийн зохицуулагч байгууллагууд болон хууль тогтоогчид кибер орон зайг хянах зорилгоор шифрлэлтэд тусгай гарц буюу \"арын хаалга\" (backdoor) суулгахыг технологийн компаниудаас шаардах нь эрс нэмэгдсэн. Гэвч аюулгүй байдлын шинжээчдийн үзэж буйгаар ийм гарц гаргах нь зөвхөн төрийн байгууллага төдийгүй кибер халдлага үйлдэгчид болон AI хэрэглэн систем хакдаг бүлэглэлүүдэд адилхан нээлттэй үүд хаалга болдог байна.</p><h3>AI эрин үе дэх өгөгдлийн хамгаалалт</h3><p>Хиймэл оюуны загварууд болон их хэмжээний өгөгдөл боловсруулах дата төвүүдийн сүлжээнд нууцлал нь үндсэн тулгуур болдог. Хэрэв шифрлэлтийн стандартыг багахан ч гэсэн сулруулбал иргэдийн хувийн харилцаа, санхүүгийн гүйлгээ, тэр ч бүү хэл үндэсний аюулгүй байдлын эмзэг мэдээлэл өндөр хүчин чадалтай AI системүүдийн хялбар өгөөш болох эрсдэлтэйг мэргэжилтнүүд онцоллоо.</p>",
+    "summary": "Технологийн найман компани 12-р сарын 2-нд NIST-ийн квантын дараах криптографийн стандартад шилжих ажлыг түргэтгэхийг дэмжив. Тэд уг шилжилтийг хэрэгжүүлэхэд төр, хувийн хэвшлийн байгууллагуудад туслахаар ажиллаж байгаагаа мэдэгдсэн.",
+    "content": "<p class=\"lead\">Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, Oracle 12-р сарын 2-нд <a href=\"https://openai.com/index/joint-statement-post-quantum-cryptography/\" target=\"_blank\" rel=\"noopener noreferrer\">хамтарсан мэдэгдэл</a> гаргаж, байгууллагуудыг NIST-ийн квантын дараах криптографийн стандартад заасан алгоритмд аль болох хурдан шилжихийг уриалсан АНУ-ын засгийн газрын зөвлөмжийг дэмжлээ.</p><p>Компаниуд шинэ стандартыг нэвтрүүлэхэд байгууллагууд болон засгийн газруудад туслахаар ажиллаж байгаагаа мэдэгдэв. Гол зорилго нь ирээдүйн квант компьютерт өртөмтгий алгоритмуудыг солих явдал юм.</p><p><em>Залруулга: Өмнөх хувилбарт хамтарсан мэдэгдлийг шифрлэлтэд тусгай гарц буюу «арын хаалга» суулгах тухай мэт тайлбарласан. Тус мэдэгдэлд ийм шаардлага байгаагүй.</em></p>",
     "sources": [
       {
-        "name": "WIRED",
-        "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOR2VEc0xzYzJVSm5RSEI1cFBzWk9SLVhtMkE1eFNPM1NXV3puekFkVE5tTHFqMVR4SUdmOExiNDBVS3UzZ2tvYnN5RWVHS2s5b0RoSEFPV0hkRElGNW9LYjVuY2JXSkg5U09tN3pISmNrenVQclF5UHZXMEI0eTVPNGNGUW43TU9YMVNCcmF1NDR0a1p6c2JpcmYwb3FJYkRMd3NCVk9MZ0tKX2M?oc=5"
+        "name": "Квантын дараах криптографт шилжих тухай хамтарсан мэдэгдэл",
+        "url": "https://openai.com/index/joint-statement-post-quantum-cryptography/"
       }
     ]
   },
