@@ -16,12 +16,47 @@ function stripTags(raw: string): string {
     .trim();
 }
 
+/** Нийтлэлийн хураангуй болон эх биеэс хамгийн чухал 3 баримтат өгүүлбэрийг ялгана. */
+export function extractKeyTakeaways(summary: string, html: string): string[] {
+  const candidates: string[] = [];
+
+  const pushSentence = (s: string) => {
+    const clean = s.replace(/\s+/g, ' ').trim();
+    if (clean.length < 32 || clean.length > 230) return;
+    const prefix = clean.slice(0, 28).toLowerCase();
+    if (candidates.some((c) => c.slice(0, 28).toLowerCase() === prefix)) return;
+    candidates.push(clean);
+  };
+
+  if (summary) {
+    for (const s of summary.split(/(?<=[.!?])\s+/)) {
+      pushSentence(stripTags(s));
+    }
+  }
+
+  if (candidates.length < 3 && html) {
+    const pMatches = html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi);
+    for (const m of pMatches) {
+      const pTxt = stripTags(m[1]);
+      for (const s of pTxt.split(/(?<=[.!?])\s+/)) {
+        pushSentence(s);
+        if (candidates.length >= 3) break;
+      }
+      if (candidates.length >= 3) break;
+    }
+  }
+
+  return candidates.slice(0, 3);
+}
+
 /** Нийтлэлийн бие дэх зураг бүрд хэмжээ нэмж, дэд гарчигт (h2/h3) зангуу id онооно. */
-export function prepareArticleContent(html: string): {
+export function prepareArticleContent(html: string, summary = ''): {
   contentHtml: string;
   toc: ArticleTocItem[];
+  takeaways: string[];
 } {
-  if (!html) return { contentHtml: '', toc: [] };
+  const takeaways = extractKeyTakeaways(summary, html);
+  if (!html) return { contentHtml: '', toc: [], takeaways };
 
   const toc: ArticleTocItem[] = [];
   let secIndex = 0;
@@ -49,7 +84,7 @@ export function prepareArticleContent(html: string): {
     return `<img${attrs.startsWith(' ') ? '' : ' '}${attrs}>`;
   });
 
-  return { contentHtml: out, toc };
+  return { contentHtml: out, toc, takeaways };
 }
 
 export function enhanceArticleHtml(html: string): string {

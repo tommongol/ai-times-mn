@@ -179,7 +179,7 @@ export default async function ArticleDetailPage({
     ],
   };
 
-  const { contentHtml, toc } = prepareArticleContent(article.content);
+  const { contentHtml, toc, takeaways } = prepareArticleContent(article.content, article.summary);
 
   return (
     <>
@@ -188,6 +188,7 @@ export default async function ArticleDetailPage({
         article={article}
         contentHtml={contentHtml}
         toc={toc}
+        takeaways={takeaways}
         coverSize={coverSize}
         publishedIso={published}
         prevArticle={prevArticle}

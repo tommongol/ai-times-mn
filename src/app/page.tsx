@@ -1,10 +1,16 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { ARTICLES, toArticleCard, selectFeaturedArticles } from '@/data/news';
+import {
+  ARTICLES,
+  computeTrendingTags,
+  selectFeaturedArticles,
+  toArticleCard,
+} from '@/data/news';
 import { SECTIONS, sectionPath } from '@/data/sections';
 import { NewspaperHeader } from '@/components/NewspaperHeader';
 import { NewsPulseBar } from '@/components/NewsPulseBar';
 import { NewspaperLead } from '@/components/NewspaperLead';
+import { HomeModelBoardStrip } from '@/components/HomeModelBoardStrip';
 import { SectionBlock } from '@/components/SectionBlock';
 import { NewspaperFooter } from '@/components/NewspaperFooter';
 import { LegacyQueryRedirect } from '@/components/LegacyQueryRedirect';
@@ -48,19 +54,21 @@ export default function HomePage() {
   const { mainLead, reviewLead } = selectFeaturedArticles(cards);
   const leadIds = new Set([mainLead?.id, reviewLead?.id].filter(Boolean));
   const remaining = cards.filter((a) => !leadIds.has(a.id));
+  const liveTrends = computeTrendingTags(8);
 
   return (
     <>
       <JsonLd data={homeJsonLd} />
       <LegacyQueryRedirect />
       <div className="min-h-screen flex flex-col bg-[#FAFAF7] text-black font-sans selection:bg-[#00FF66] selection:text-black">
-        <NewspaperHeader activeSection="all" isHome />
+        <NewspaperHeader activeSection="all" isHome initialTrends={liveTrends} />
         <NewsPulseBar articles={cards.slice(0, 18)} />
 
         <main className="flex-1">
           <NewspaperLead mainLead={mainLead} reviewLead={reviewLead} />
+          <HomeModelBoardStrip />
 
-          <div className="max-w-7xl mx-auto px-4 pt-8">
+          <div className="max-w-7xl mx-auto px-4 pt-4">
             {HOME_SECTION_ORDER.map((id) => {
               const section = SECTIONS.find((s) => s.id === id);
               if (!section) return null;
@@ -68,7 +76,7 @@ export default function HomePage() {
                 <SectionBlock
                   key={id}
                   title={section.label}
-                  articles={remaining.filter((a) => a.category === id)}
+                  articles={remaining.filter((a) => a.category === id).slice(0, 12)}
                   href={sectionPath(id)}
                 />
               );

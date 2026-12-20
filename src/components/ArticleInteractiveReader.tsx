@@ -1,7 +1,17 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ListTree, Maximize2, X } from 'lucide-react';
+import {
+  ArrowUp,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  ListTree,
+  Maximize2,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import type { ArticleTocItem } from '@/lib/articleHtml';
 
 interface LightboxSlide {
@@ -11,9 +21,11 @@ interface LightboxSlide {
 
 export function ReadingProgressBar() {
   const [progress, setProgress] = useState(0);
+  const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
+      setShowTop(window.scrollY > 560);
       const articleEl = document.getElementById('main-article-card');
       if (!articleEl) return;
       const rect = articleEl.getBoundingClientRect();
@@ -33,14 +45,65 @@ export function ReadingProgressBar() {
   }, []);
 
   return (
-    <div
-      aria-hidden="true"
-      className="fixed top-0 left-0 right-0 z-50 h-1 bg-black/20 pointer-events-none print:hidden"
-    >
+    <>
       <div
-        className="h-full bg-[#00FF66] shadow-[0_0_8px_rgba(0,255,102,0.8)] transition-[width] duration-100 ease-out"
-        style={{ width: `${progress}%` }}
-      />
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 z-50 h-1 bg-black/20 pointer-events-none print:hidden"
+      >
+        <div
+          className="h-full bg-[#00FF66] shadow-[0_0_8px_rgba(0,255,102,0.8)] transition-[width] duration-100 ease-out"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+
+      {showTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Хуудасны эхлэл рүү буцах"
+          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-1.5 bg-black hover:bg-[#00FF66] text-[#00FF66] hover:text-black border-2 border-black px-3 py-2 font-mono text-xs font-black uppercase shadow-[4px_4px_0px_0px_rgba(0,255,102,1)] transition-all cursor-pointer print:hidden animate-fade-slide"
+        >
+          <ArrowUp className="w-3.5 h-3.5" />
+          <span>{progress}%</span>
+        </button>
+      )}
+    </>
+  );
+}
+
+export function ArticleKeyFactsBox({ takeaways }: { takeaways: string[] }) {
+  const [open, setOpen] = useState(true);
+  if (!takeaways || takeaways.length < 2) return null;
+
+  return (
+    <div className="mb-8 border-2 border-black bg-[#F5FFF9] shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] print:shadow-none">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center justify-between px-4 py-2.5 bg-black text-white font-mono text-xs font-black uppercase tracking-wider cursor-pointer"
+      >
+        <span className="inline-flex items-center gap-2 text-[#00FF66]">
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>/// ГОЛ {takeaways.length} БАРИМТ</span>
+        </span>
+        <span className="inline-flex items-center gap-1 text-neutral-300 text-[11px]">
+          <span>{open ? 'ХУРААХ' : 'ДЭЛГЭХ'}</span>
+          {open ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+        </span>
+      </button>
+
+      {open && (
+        <ol className="p-4 sm:p-5 space-y-2.5 animate-fade-slide">
+          {takeaways.map((fact, idx) => (
+            <li key={idx} className="flex items-start gap-3 text-sm sm:text-[15px] text-neutral-900 leading-relaxed">
+              <span className="bg-[#00FF66] text-black border border-black font-mono text-[11px] font-black px-1.5 py-0.5 shrink-0 mt-0.5">
+                0{idx + 1}
+              </span>
+              <span className="font-medium">{fact}</span>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }
@@ -49,7 +112,7 @@ export function ArticleTocBox({ toc }: { toc: ArticleTocItem[] }) {
   const [activeId, setActiveId] = useState<string>(toc[0]?.id || '');
 
   useEffect(() => {
-    if (toc.length < 3) return;
+    if (toc.length < 2) return;
     const headings = toc
       .map((item) => document.getElementById(item.id))
       .filter((el): el is HTMLElement => Boolean(el));
@@ -71,7 +134,7 @@ export function ArticleTocBox({ toc }: { toc: ArticleTocItem[] }) {
     return () => observer.disconnect();
   }, [toc]);
 
-  if (toc.length < 3) return null;
+  if (toc.length < 2) return null;
 
   return (
     <div className="bg-white border-2 border-black p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
@@ -130,6 +193,7 @@ interface BodyProps {
   imageCaption?: string;
   coverSize: { width: number; height: number } | null;
   summary: string;
+  takeaways?: string[];
   contentHtml: string;
 }
 
@@ -139,6 +203,7 @@ export function ArticleBodyWithLightbox({
   imageCaption,
   coverSize,
   summary,
+  takeaways = [],
   contentHtml,
 }: BodyProps) {
   const bodyRef = useRef<HTMLDivElement | null>(null);
@@ -225,7 +290,7 @@ export function ArticleBodyWithLightbox({
             }
           }}
           aria-label="Зургийг томруулж харах"
-          className="group relative w-full overflow-hidden border border-neutral-300 bg-neutral-950 cursor-zoom-in"
+          className="group relative w-full overflow-hidden border-2 border-black bg-neutral-950 cursor-zoom-in"
         >
           <img
             src={coverImage}
@@ -236,7 +301,7 @@ export function ArticleBodyWithLightbox({
             decoding="async"
             className="w-full aspect-[16/9] object-cover group-hover:scale-[1.01] transition-transform duration-300"
           />
-          <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 bg-black/80 text-[#00FF66] border border-neutral-700 px-2 py-1 font-mono text-[10px] font-bold uppercase opacity-80 group-hover:opacity-100 transition-opacity">
+          <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 bg-black/85 text-[#00FF66] border border-neutral-700 px-2 py-1 font-mono text-[10px] font-bold uppercase opacity-85 group-hover:opacity-100 transition-opacity">
             <Maximize2 className="w-3 h-3" />
             <span>ТОМРУУЛАХ</span>
           </span>
@@ -248,9 +313,13 @@ export function ArticleBodyWithLightbox({
         )}
       </div>
 
-      <div className="text-base sm:text-lg text-neutral-800 leading-relaxed font-serif mb-8 border-l-2 border-emerald-600 pl-4 py-1 italic">
-        {summary}
-      </div>
+      {takeaways.length >= 2 ? (
+        <ArticleKeyFactsBox takeaways={takeaways} />
+      ) : (
+        <div className="text-base sm:text-lg text-neutral-800 leading-relaxed font-serif mb-8 border-l-2 border-emerald-600 pl-4 py-1 italic">
+          {summary}
+        </div>
+      )}
 
       <div
         ref={bodyRef}
@@ -263,7 +332,7 @@ export function ArticleBodyWithLightbox({
           role="dialog"
           aria-modal="true"
           aria-label="Зураг томруулж харах цонх"
-          className="fixed inset-0 z-50 bg-black/92 flex flex-col items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-50 bg-black/92 flex flex-col items-center justify-center p-4 sm:p-8 animate-fade-slide"
           onClick={() => setOpenIndex(null)}
         >
           <div className="w-full max-w-5xl flex items-center justify-between text-white font-mono text-xs mb-3">

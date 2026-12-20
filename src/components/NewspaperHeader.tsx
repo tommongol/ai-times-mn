@@ -14,6 +14,8 @@ interface Props {
   searchQuery?: string;
   /** Нүүр хуудсанд сайтын нэр нь хуудасны гол гарчиг (h1) болно */
   isHome?: boolean;
+  /** Сервер дээр сүүлийн нийтлэлүүдээс тооцоолсон тренд түлхүүр үгс */
+  initialTrends?: string[];
 }
 
 interface SearchIndexItem {
@@ -46,6 +48,7 @@ export const NewspaperHeader: React.FC<Props> = ({
   activeSection = '',
   searchQuery = '',
   isHome = false,
+  initialTrends,
 }) => {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -53,7 +56,9 @@ export const NewspaperHeader: React.FC<Props> = ({
 
   const [localInput, setLocalInput] = useState(searchQuery);
   const [today, setToday] = useState('');
-  const [trends, setTrends] = useState<string[]>(FALLBACK_TRENDS);
+  const [trends, setTrends] = useState<string[]>(
+    initialTrends && initialTrends.length >= 4 ? initialTrends : FALLBACK_TRENDS
+  );
   const [indexItems, setIndexItems] = useState<SearchIndexItem[]>([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [highlightIdx, setHighlightIdx] = useState(-1);

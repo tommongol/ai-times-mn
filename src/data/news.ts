@@ -81,3 +81,37 @@ export function toArticleCard(art: NewsArticle): ArticleCardData {
     summary: art.summary,
   };
 }
+
+const STOP_TREND_TAGS = new Set([
+  'ai 2026',
+  'ai технологи',
+  'салбар & бизнес',
+  'хууль & бодлого',
+  'зурагт тойм',
+  'монголд',
+  'робот',
+  'ярилцлага',
+  'сурвалжлага',
+  'ai',
+  'хиймэл оюун',
+]);
+
+/** Сүүлийн нийтлэлүүдийн tags талбараас хамгийн идэвхтэй 8 сэдвийг автоматаар тооцоолно. */
+export function computeTrendingTags(limit = 8): string[] {
+  const counts = new Map<string, { label: string; count: number }>();
+  for (const art of ARTICLES.slice(0, 45)) {
+    for (const raw of art.tags || []) {
+      const clean = raw.trim();
+      if (!clean || clean.length > 24) continue;
+      const key = clean.toLowerCase();
+      if (STOP_TREND_TAGS.has(key)) continue;
+      const prev = counts.get(key);
+      if (prev) prev.count += 1;
+      else counts.set(key, { label: clean, count: 1 });
+    }
+  }
+  return Array.from(counts.values())
+    .sort((a, b) => b.count - a.count)
+    .slice(0, limit)
+    .map((x) => x.label);
+}

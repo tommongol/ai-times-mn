@@ -24,6 +24,7 @@ interface Props {
   /** Зургийн хэмжээ болон дэд гарчгийн id нэмсэн нийтлэлийн бие (серверт бэлтгэнэ) */
   contentHtml: string;
   toc?: ArticleTocItem[];
+  takeaways?: string[];
   coverSize: { width: number; height: number } | null;
   publishedIso?: string;
   prevArticle: ArticleCardData | null;
@@ -38,6 +39,7 @@ export function ArticleDetail({
   article,
   contentHtml,
   toc = [],
+  takeaways = [],
   coverSize,
   publishedIso,
   prevArticle,
@@ -134,6 +136,7 @@ export function ArticleDetail({
               imageCaption={article.imageCaption}
               coverSize={coverSize}
               summary={article.summary}
+              takeaways={takeaways}
               contentHtml={contentHtml}
             />
 
