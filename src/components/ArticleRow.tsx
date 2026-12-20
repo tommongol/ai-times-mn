@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArticleCardData } from '@/data/types';
+import { FastImage } from '@/components/FastImage';
 
 /** Булан болон хайлтын жагсаалтын нэг мөр: зураг, булан, огноо, гарчиг, товч. */
 export function ArticleRow({ art, eager = false }: { art: ArticleCardData; eager?: boolean }) {
@@ -10,12 +11,13 @@ export function ArticleRow({ art, eager = false }: { art: ArticleCardData; eager
       prefetch={false}
       className="py-6 cursor-pointer group flex flex-col sm:flex-row gap-6 items-start hover:bg-white p-4 transition-colors border-l-2 border-transparent hover:border-black"
     >
-      <div className="w-full sm:w-64 aspect-[16/10] shrink-0 overflow-hidden bg-neutral-100 border border-neutral-300 relative">
-        <img
+      <div className="w-full sm:w-64 aspect-[16/10] shrink-0 overflow-hidden img-shimmer border border-neutral-300 relative">
+        <FastImage
           src={art.coverImage}
           alt={art.title}
-          loading={eager ? 'eager' : 'lazy'}
-          decoding="async"
+          priority={eager}
+          quality={74}
+          sizes="(max-width: 640px) 94vw, 256px"
           className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
         />
       </div>

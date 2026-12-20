@@ -15,6 +15,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { ArticleCardData } from '@/data/types';
+import { FastImage } from '@/components/FastImage';
 
 interface Props {
   articles: ArticleCardData[];
@@ -257,13 +258,14 @@ export function NewsPulseBar({ articles }: Props) {
               <Link
                 href={`/article/${current.id}`}
                 prefetch={false}
-                className="w-full sm:w-40 aspect-[16/10] shrink-0 overflow-hidden border border-neutral-700 bg-black block"
+                className="relative w-full sm:w-40 aspect-[16/10] shrink-0 overflow-hidden border border-neutral-700 bg-neutral-900 block"
               >
-                <img
+                <FastImage
                   src={current.coverImage}
                   alt={current.title}
-                  loading="lazy"
-                  decoding="async"
+                  priority
+                  quality={70}
+                  sizes="(max-width: 640px) 92vw, 160px"
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                 />
               </Link>

@@ -609,9 +609,9 @@ def resize_and_optimize_image(in_path, out_path):
                 im = im.crop((0, top, src_w, top + new_h))
 
             im = im.resize((target_w, target_h), Image.Resampling.LANCZOS)
-            for q in [85, 80, 75, 70, 65]:
-                im.save(out_path, "JPEG", quality=q, optimize=True)
-                if os.path.getsize(out_path) <= 140000:
+            for q in [82, 78, 73, 68, 63]:
+                im.save(out_path, "JPEG", quality=q, optimize=True, progressive=True)
+                if os.path.getsize(out_path) <= 95000:
                     break
         return True
     except ImportError:
@@ -622,7 +622,7 @@ def resize_and_optimize_image(in_path, out_path):
             subprocess.run([
                 "ffmpeg", "-y", "-i", in_path,
                 "-vf", "scale=1200:675:force_original_aspect_ratio=increase,crop=1200:675",
-                "-q:v", "4", out_path
+                "-q:v", "5", out_path
             ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             return True
         except Exception:

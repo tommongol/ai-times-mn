@@ -85,6 +85,21 @@
   animation: fade-slide-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes img-skeleton-pulse {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.img-shimmer {
+  background: linear-gradient(90deg, #ecece8 25%, #f6f6f3 50%, #ecece8 75%);
+  background-size: 200% 100%;
+  animation: img-skeleton-pulse 1.4s ease-in-out infinite;
+}
+
 /* Print newspaper styling */
 .line-clamp-1 {
   display: -webkit-box;

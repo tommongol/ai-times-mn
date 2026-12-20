@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { ArticleCardData } from '@/data/types';
+import { FastImage } from '@/components/FastImage';
 
 interface Props {
   mainLead: ArticleCardData;
@@ -47,6 +48,7 @@ export const NewspaperLead: React.FC<Props> = ({
   }, [paused, thumbs.length]);
 
   const activeReviewImg = thumbs[slideIdx] || reviewLead?.coverImage || '';
+  const nextReviewImg = thumbs.length > 1 ? thumbs[(slideIdx + 1) % thumbs.length] : '';
   const mainIsFresh = mounted && isFreshArticle(mainLead.publishedAt);
   const reviewIsFresh = mounted && isFreshArticle(reviewLead?.publishedAt);
 
@@ -91,15 +93,16 @@ export const NewspaperLead: React.FC<Props> = ({
               </h2>
 
               {/* Photo */}
-              <div className="relative overflow-hidden bg-neutral-100 mb-4 border-2 border-black aspect-[16/10] sm:aspect-[16/9] w-full shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] group-hover:shadow-[6px_6px_0px_0px_rgba(0,255,102,1)] transition-all duration-300">
-                <img
+              <div className="relative overflow-hidden img-shimmer mb-4 border-2 border-black aspect-[16/10] sm:aspect-[16/9] w-full shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] group-hover:shadow-[6px_6px_0px_0px_rgba(0,255,102,1)] transition-all duration-300">
+                <FastImage
                   src={mainLead.coverImage}
                   alt={mainLead.title}
-                  fetchPriority="high"
-                  decoding="async"
+                  priority
+                  quality={78}
+                  sizes="(max-width: 1024px) 96vw, 600px"
                   className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                 />
-                <span className="absolute top-2.5 left-2.5 bg-black text-[#00FF66] font-mono text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider border border-neutral-700">
+                <span className="absolute top-2.5 left-2.5 z-10 bg-black text-[#00FF66] font-mono text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider border border-neutral-700">
                   ГОЛ НИЙТЛЭЛ
                 </span>
               </div>
@@ -163,16 +166,29 @@ export const NewspaperLead: React.FC<Props> = ({
 
               {/* Interactive Main Carousel Stage */}
               <div className="relative overflow-hidden bg-neutral-950 mb-3 border-2 border-black aspect-[16/10] sm:aspect-[16/9] w-full shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                <Link href={`/article/${reviewLead.id}`} prefetch={false} className="block w-full h-full">
-                  <img
+                <Link href={`/article/${reviewLead.id}`} prefetch={false} className="relative block w-full h-full">
+                  <FastImage
                     key={activeReviewImg}
                     src={activeReviewImg}
                     alt={reviewLead.title}
-                    loading="lazy"
-                    decoding="async"
+                    priority
+                    quality={78}
+                    sizes="(max-width: 1024px) 96vw, 600px"
                     className="w-full h-full object-cover object-top animate-fade-slide"
                   />
                 </Link>
+                {/* Дараагийн зургийг далд урьдчилан татаж 0 мс хүлээлттэй солино */}
+                {nextReviewImg && nextReviewImg !== activeReviewImg && (
+                  <div className="sr-only pointer-events-none" aria-hidden="true">
+                    <FastImage
+                      src={nextReviewImg}
+                      alt=""
+                      priority
+                      quality={78}
+                      sizes="(max-width: 1024px) 96vw, 600px"
+                    />
+                  </div>
+                )}
 
                 <span className="absolute top-2.5 left-2.5 bg-black/90 text-[#00FF66] font-mono text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider border border-neutral-700 pointer-events-none">
                   ЗУРАГ {String(slideIdx + 1).padStart(2, '0')} / {String(Math.max(1, thumbs.length)).padStart(2, '0')}
@@ -243,17 +259,18 @@ export const NewspaperLead: React.FC<Props> = ({
                         aria-label={`Зураг ${idx + 1}`}
                         onMouseEnter={() => setSlideIdx(idx)}
                         onClick={() => setSlideIdx(idx)}
-                        className={`aspect-[16/10] overflow-hidden bg-neutral-100 relative transition-all cursor-pointer ${
+                        className={`aspect-[16/10] overflow-hidden img-shimmer relative transition-all cursor-pointer ${
                           active
                             ? 'border-2 border-black ring-2 ring-[#00FF66] scale-[1.04] z-10'
                             : 'border border-neutral-300 opacity-75 hover:opacity-100 hover:border-black'
                         }`}
                       >
-                        <img
+                        <FastImage
                           src={thumb}
                           alt=""
-                          loading="lazy"
-                          decoding="async"
+                          priority={idx < 3}
+                          quality={65}
+                          sizes="96px"
                           className="w-full h-full object-cover"
                         />
                       </button>

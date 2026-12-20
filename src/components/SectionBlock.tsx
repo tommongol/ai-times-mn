@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArticleCardData } from '@/data/types';
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { FastImage } from '@/components/FastImage';
 
 interface Props {
   title: string;
@@ -105,12 +106,12 @@ export const SectionBlock: React.FC<Props> = ({
               className="group cursor-pointer h-full flex flex-col justify-between bg-white border border-neutral-300 hover:border-black p-4 transition-all duration-200 hover:-translate-y-0.5 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.06)] hover:shadow-[5px_5px_0px_0px_rgba(0,0,0,1)]"
             >
               <div>
-                <div className="w-full overflow-hidden bg-neutral-100 mb-3 border border-neutral-300 relative aspect-[16/10]">
-                  <img
+                <div className="w-full overflow-hidden img-shimmer mb-3 border border-neutral-300 relative aspect-[16/10]">
+                  <FastImage
                     src={art.coverImage}
                     alt={art.title}
-                    loading="lazy"
-                    decoding="async"
+                    quality={74}
+                    sizes="(max-width: 640px) 94vw, (max-width: 1024px) 46vw, 290px"
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                   />
                   {fresh && (

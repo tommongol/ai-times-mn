@@ -18,6 +18,7 @@ import {
 import type { ArticleTocItem } from '@/lib/articleHtml';
 import { NewsArticle, ArticleCardData, NAV_SECTIONS } from '@/data/types';
 import { sectionPath, searchPath } from '@/data/sections';
+import { FastImage } from '@/components/FastImage';
 
 interface Props {
   article: NewsArticle;
@@ -223,12 +224,12 @@ export function ArticleDetail({
                     prefetch={false}
                     className="group py-3.5 first:pt-0 last:pb-0 flex gap-3 items-start"
                   >
-                    <div className="w-24 aspect-[16/10] shrink-0 overflow-hidden bg-neutral-100 border border-neutral-300">
-                      <img
+                    <div className="relative w-24 aspect-[16/10] shrink-0 overflow-hidden img-shimmer border border-neutral-300">
+                      <FastImage
                         src={rel.coverImage}
                         alt={rel.title}
-                        loading="lazy"
-                        decoding="async"
+                        quality={70}
+                        sizes="128px"
                         className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                       />
                     </div>
@@ -337,15 +338,15 @@ export function ArticleDetail({
                   className="group bg-white border border-neutral-200 hover:border-black p-4 flex flex-col justify-between transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,0.04)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
                 >
                   <div>
-                    <div className="w-full overflow-hidden bg-neutral-100 mb-3 border border-neutral-300 relative aspect-[16/10]">
-                      <img
+                    <div className="w-full overflow-hidden img-shimmer mb-3 border border-neutral-300 relative aspect-[16/10]">
+                      <FastImage
                         src={art.coverImage}
                         alt={art.title}
-                        loading="lazy"
-                        decoding="async"
+                        quality={74}
+                        sizes="(max-width: 640px) 94vw, (max-width: 1024px) 46vw, 290px"
                         className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                       />
-                      <span className="absolute top-2 right-2 bg-black text-[#00FF66] font-mono text-[10px] font-bold px-1.5 py-0.5">
+                      <span className="absolute top-2 right-2 z-10 bg-black text-[#00FF66] font-mono text-[10px] font-bold px-1.5 py-0.5">
                         0{idx + 1}
                       </span>
                     </div>

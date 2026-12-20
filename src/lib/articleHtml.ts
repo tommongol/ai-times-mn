@@ -72,14 +72,36 @@ export function prepareArticleContent(html: string, summary = ''): {
     return `<h${level}${attrs}>${inner}</h${level}>`;
   });
 
+  let imgIdx = 0;
   out = out.replace(/<img\b([^>]*)>/gi, (_tag, rawAttrs: string) => {
+    imgIdx += 1;
     let attrs = rawAttrs.replace(/\s*\/\s*$/, '');
     const src = /\bsrc=["']([^"']+)["']/i.exec(attrs)?.[1];
-    if (!/\bloading=/i.test(attrs)) attrs += ' loading="lazy"';
+    // Эхний доторх зургийг түрүүлж ачаалж, бусдыг дэлгэц ойртоход татна
+    if (!/\bloading=/i.test(attrs)) {
+      attrs += imgIdx === 1 ? ' loading="eager"' : ' loading="lazy"';
+    }
     if (!/\bdecoding=/i.test(attrs)) attrs += ' decoding="async"';
-    if (src && src.startsWith('/') && !/\bwidth=/i.test(attrs) && !/\bheight=/i.test(attrs)) {
-      const size = publicImageSize(src);
-      if (size) attrs += ` width="${size.width}" height="${size.height}"`;
+    if (src && src.startsWith('/')) {
+      if (!/\bwidth=/i.test(attrs) && !/\bheight=/i.test(attrs)) {
+        const size = publicImageSize(src);
+        if (size) attrs += ` width="${size.width}" height="${size.height}"`;
+      }
+      // Растер зургийг Vercel Edge-ээр AVIF/WebP болон утас/компьютерын өргөнд тааруулж 4-8 дахин хөнгөн татна
+      if (!/\.svg$/i.test(src) && !/\bsrcset=/i.test(attrs)) {
+        const enc = encodeURIComponent(src);
+        const srcset = [
+          `/_next/image?url=${enc}&w=384&q=75 384w`,
+          `/_next/image?url=${enc}&w=640&q=75 640w`,
+          `/_next/image?url=${enc}&w=828&q=76 828w`,
+          `/_next/image?url=${enc}&w=1200&q=78 1200w`,
+        ].join(', ');
+        attrs = attrs.replace(
+          /\bsrc=(["'])([^"']+)\1/i,
+          `data-full-src="${src}" src="/_next/image?url=${enc}&w=828&q=76"`
+        );
+        attrs += ` srcset="${srcset}" sizes="(max-width: 768px) 92vw, 760px"`;
+      }
     }
     return `<img${attrs.startsWith(' ') ? '' : ' '}${attrs}>`;
   });

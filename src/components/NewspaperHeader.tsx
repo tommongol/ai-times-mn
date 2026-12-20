@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Cpu, Mail, Search, TrendingUp, X } from 'lucide-react';
 import { NAV_SECTIONS } from '@/data/types';
 import { sectionPath, searchPath } from '@/data/sections';
+import { FastImage } from '@/components/FastImage';
 
 interface Props {
   /** Идэвхтэй булангийн id; нүүр хуудсанд 'all' */
@@ -299,11 +300,12 @@ export const NewspaperHeader: React.FC<Props> = ({
                               isHi ? 'bg-neutral-900 text-white' : 'hover:bg-neutral-100 text-black'
                             }`}
                           >
-                            <div className="w-16 aspect-[16/10] shrink-0 overflow-hidden bg-neutral-200 border border-neutral-300">
-                              <img
+                            <div className="relative w-16 aspect-[16/10] shrink-0 overflow-hidden img-shimmer border border-neutral-300">
+                              <FastImage
                                 src={item.coverImage}
                                 alt={item.title}
-                                loading="lazy"
+                                quality={65}
+                                sizes="96px"
                                 className="w-full h-full object-cover"
                               />
                             </div>

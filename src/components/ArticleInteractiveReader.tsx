@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import type { ArticleTocItem } from '@/lib/articleHtml';
+import { FastImage } from '@/components/FastImage';
 
 interface LightboxSlide {
   src: string;
@@ -219,7 +220,7 @@ export function ArticleBodyWithLightbox({
     if (container) {
       const imgs = Array.from(container.querySelectorAll('img'));
       for (const img of imgs) {
-        const src = img.getAttribute('src') || '';
+        const src = img.getAttribute('data-full-src') || img.getAttribute('src') || '';
         if (!src || list.some((s) => s.src === src)) continue;
         const fig = img.closest('figure');
         const cap =
@@ -248,7 +249,7 @@ export function ArticleBodyWithLightbox({
     const onClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && target.tagName === 'IMG') {
-        const src = target.getAttribute('src');
+        const src = target.getAttribute('data-full-src') || target.getAttribute('src');
         if (src) {
           e.preventDefault();
           handleOpenBySrc(src);
@@ -290,18 +291,19 @@ export function ArticleBodyWithLightbox({
             }
           }}
           aria-label="Зургийг томруулж харах"
-          className="group relative w-full overflow-hidden border-2 border-black bg-neutral-950 cursor-zoom-in"
+          className="group relative w-full aspect-[16/9] overflow-hidden border-2 border-black img-shimmer cursor-zoom-in"
         >
-          <img
+          <FastImage
             src={coverImage}
             alt={title}
+            priority
+            quality={80}
+            sizes="(max-width: 1024px) 96vw, 780px"
             width={coverSize?.width}
             height={coverSize?.height}
-            fetchPriority="high"
-            decoding="async"
-            className="w-full aspect-[16/9] object-cover group-hover:scale-[1.01] transition-transform duration-300"
+            className="w-full h-full object-cover group-hover:scale-[1.01] transition-transform duration-300"
           />
-          <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 bg-black/85 text-[#00FF66] border border-neutral-700 px-2 py-1 font-mono text-[10px] font-bold uppercase opacity-85 group-hover:opacity-100 transition-opacity">
+          <span className="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 bg-black/85 text-[#00FF66] border border-neutral-700 px-2 py-1 font-mono text-[10px] font-bold uppercase opacity-85 group-hover:opacity-100 transition-opacity">
             <Maximize2 className="w-3 h-3" />
             <span>ТОМРУУЛАХ</span>
           </span>
