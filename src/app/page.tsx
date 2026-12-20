@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { ARTICLES, toArticleCard, selectFeaturedArticles } from '@/data/news';
 import { SECTIONS, sectionPath } from '@/data/sections';
 import { NewspaperHeader } from '@/components/NewspaperHeader';
+import { NewsPulseBar } from '@/components/NewsPulseBar';
 import { NewspaperLead } from '@/components/NewspaperLead';
 import { SectionBlock } from '@/components/SectionBlock';
 import { NewspaperFooter } from '@/components/NewspaperFooter';
@@ -54,6 +55,7 @@ export default function HomePage() {
       <LegacyQueryRedirect />
       <div className="min-h-screen flex flex-col bg-[#FAFAF7] text-black font-sans selection:bg-[#00FF66] selection:text-black">
         <NewspaperHeader activeSection="all" isHome />
+        <NewsPulseBar articles={cards.slice(0, 18)} />
 
         <main className="flex-1">
           <NewspaperLead mainLead={mainLead} reviewLead={reviewLead} />

@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
 """
-AI Times Mongolia - Autonomous AI News Aggregator & Pipeline (2026)
-------------------------------------------------------------------
-1. Aggregates breaking AI & Robotics stories from top global feeds.
-2. Uses Gemini (gemini-3.8-flash) for professional Mongolian journalism.
-3. Enforces strict rules:
-   - AI-г «хэрэглэх» гэж бичнэ (буруу хувилбар хориотой).
-   - Үйлчлүүлэгчтэй харилцдаг AI-г «агент» гэнэ.
-   - Гарчиг (title): 4-9 үг (<= 70 тэмдэгт).
-   - Дэд гарчиг (subtitle): 1 богино өгүүлбэр (<= 130 тэмдэгт).
-   - Зөв бичгийн дүрмийг mn-spell-ээр шалгана.
-4. Generates authentic 16:9 documentary editorial photojournalism via BFL FLUX.
-   (NO PIL text/bar charts or infographic cards ever!).
-5. Validates with node scripts/guard.mjs.
+AI Times Mongolia - Autonomous AI News Aggregator & Editorial Pipeline (2026)
+-----------------------------------------------------------------------------
+1. Aggregates breaking AI & Robotics stories from verified primary RSS/Atom feeds.
+2. Fetches the FULL primary article body (>= 600 chars) — refuses to hallucinate
+   articles from 1-line RSS headlines or opaque Google News redirect stubs.
+3. Runs a 2-pass Gemini (gemini-3.8-flash) translation & editorial pipeline
+   powered by Tom's 24-book Mongolian translation rules + src/data/ai-termbase.json:
+   - Pass 1: Relevance check + fact-accurate draft with inline <a href> links.
+   - Pass 2: 24-book Mongolian syntax polish (verb-driven, no passive -гд,
+     no wooden «нь ... юм/ажээ/билээ», no invented «шинжээчид үзэж байна» filler).
+4. Checks FULL Mongolian text (title, subtitle, summary, caption, content) against
+   utga.guru/api/spell (mn-spell) and fixes flagged Mongolian typos via Gemini.
+5. Generates authentic 16:9 documentary editorial photojournalism via BFL FLUX.
+6. Validates with node scripts/guard.mjs.
 """
 
 import os
 import re
 import sys
+import html as html_lib
 import json
 import time
 import shutil
@@ -31,57 +33,68 @@ from email.utils import parsedate_to_datetime
 
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARTICLES_FILE = os.path.join(PROJECT_DIR, 'src', 'data', 'articles.json')
+TERMBASE_FILE = os.path.join(PROJECT_DIR, 'src', 'data', 'ai-termbase.json')
 IMAGES_DIR = os.path.join(PROJECT_DIR, 'public', 'images', 'articles')
+
+ATOM_NS = '{http://www.w3.org/2005/Atom}'
 
 FEEDS = [
     {
-        'name': 'Mongolia AI News',
-        'url': 'https://news.google.com/rss/search?q=%22Mongolia%22+-%22Inner+Mongolia%22+-%22AI-92%22+-%22AI-95%22+-fuel+-gasoline+-petrol+(%22artificial+intelligence%22+OR+%22generative+AI%22+OR+%22data+center%22+OR+%22Chimege%22+OR+%22Egune%22)+when:14d&hl=en-US&gl=US&ceid=US:en',
+        'name': 'IKON.MN Технологи',
+        'url': 'https://ikon.mn/rss',
         'default_category': 'mongolia'
     },
     {
-        'name': 'Монгол AI Сайтууд',
-        'url': 'https://news.google.com/rss/search?q=(%22%D0%9C%D0%BE%D0%BD%D0%B3%D0%BE%D0%BB%22+OR+%22%D0%A3%D0%BB%D0%B0%D0%B0%D0%BD%D0%B1%D0%B0%D0%B0%D1%82%D0%B0%D1%80%22+OR+%22%D0%A6%D0%A5%D0%A5%D0%A5%D0%AF%22+OR+%22%D0%A7%D0%B8%D0%BC%D1%8D%D0%B3%D1%8D%22+OR+%22%D0%AD%D0%B3%D2%AF%D0%BD%D1%8D%22)+(%22%D1%85%D0%B8%D0%B9%D0%BC%D1%8D%D0%BB+%D0%BE%D1%8E%D1%83%D0%BD%22+OR+%22%D0%B4%D0%B0%D1%82%D0%B0+%D1%82%D3%A9%D0%B2%22+OR+%22%D0%B8%D1%85+%D1%85%D1%8D%D0%BB%D0%BD%D0%B8%D0%B9+%D0%B7%D0%B0%D0%B3%D0%B2%D0%B0%D1%80%22)+-%22%D0%90%D0%98-92%22+-%22%D0%90%D0%98-95%22+-%D1%88%D0%B0%D1%82%D0%B0%D1%85%D1%83%D1%83%D0%BD+-%D1%82%D2%AF%D0%BB%D1%88+-%D0%B1%D0%B5%D0%BD%D0%B7%D0%B8%D0%BD+(site:ikon.mn+OR+site:gogo.mn+OR+site:lemonpress.mn+OR+site:unread.today+OR+site:montsame.mn+OR+site:itoim.mn+OR+site:mddic.gov.mn)+when:14d&hl=en-US&gl=US&ceid=US:en',
-        'default_category': 'mongolia'
+        'name': 'OpenAI',
+        'url': 'https://openai.com/news/rss.xml',
+        'default_category': 'tech'
     },
     {
-        'name': 'WIRED AI',
-        'url': 'https://news.google.com/rss/search?q=site:wired.com+AI+when:3d&hl=en-US&gl=US&ceid=US:en',
+        'name': 'Google AI Blog',
+        'url': 'https://blog.google/innovation-and-ai/rss/',
         'default_category': 'tech'
     },
     {
         'name': 'AI Times Korea',
-        'url': 'https://news.google.com/rss/search?q=site:aitimes.com+when:2d&hl=ko&gl=KR&ceid=KR:ko',
-        'default_category': 'tech'
-    },
-    {
-        'name': 'Google News Robotics',
-        'url': 'https://news.google.com/rss/search?q=(humanoid+robot+OR+robotics+OR+%22embodied+AI%22)+when:3d&hl=en-US&gl=US&ceid=US:en',
-        'default_category': 'robotics'
-    },
-    {
-        'name': 'Google News AI Law & Policy',
-        'url': 'https://news.google.com/rss/search?q=(%22AI+regulation%22+OR+%22AI+copyright%22+OR+%22AI+safety+law%22+OR+%22AI+policy%22)+when:3d&hl=en-US&gl=US&ceid=US:en',
-        'default_category': 'law'
-    },
-    {
-        'name': 'Google News AI Business',
-        'url': 'https://news.google.com/rss/topics/CAAqIAgKIhpDQkFTRFFvSEwyMHZNRzFyZWhJQ1pXNG9BQVAB?hl=en-US&gl=US&ceid=US:en',
+        'url': 'https://www.aitimes.com/rss/allArticle.xml',
         'default_category': 'industry'
     },
     {
-        'name': 'Google News AI Interviews',
-        'url': 'https://news.google.com/rss/search?q=%22AI%22+interview+(Yann+LeCun+OR+Jensen+Huang+OR+Demis+Hassabis+OR+Dario+Amodei+OR+Sam+Altman)+when:7d&hl=en-US&gl=US&ceid=US:en',
-        'default_category': 'interview'
+        'name': 'The Robot Report',
+        'url': 'https://www.therobotreport.com/feed/',
+        'default_category': 'robotics'
     },
     {
-        'name': 'TechRadar AI Analysis',
-        'url': 'https://news.google.com/rss/search?q=site:techradar.com+AI+when:3d&hl=en-US&gl=US&ceid=US:en',
+        'name': 'IEEE Spectrum Robotics',
+        'url': 'https://spectrum.ieee.org/feeds/topic/robotics.rss',
+        'default_category': 'robotics'
+    },
+    {
+        'name': 'The Verge AI',
+        'url': 'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml',
+        'default_category': 'industry'
+    },
+    {
+        'name': 'WIRED AI',
+        'url': 'https://www.wired.com/feed/tag/ai/latest/rss',
+        'default_category': 'law'
+    },
+    {
+        'name': 'Hugging Face Blog',
+        'url': 'https://huggingface.co/blog/feed.xml',
+        'default_category': 'tech'
+    },
+    {
+        'name': 'MIT Technology Review',
+        'url': 'https://www.technologyreview.com/feed/',
         'default_category': 'opinion'
     }
 ]
 
-# Clean unique-photo policy: no shared fallback image copies (guard.mjs blocks duplicate hashes).
+USER_AGENT = (
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
+    'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+)
 
 
 def load_api_keys():
@@ -111,9 +124,31 @@ def load_api_keys():
     return keys
 
 
+def load_termbase_prompt_block():
+    """Format src/data/ai-termbase.json into a compact prompt instruction block."""
+    if not os.path.exists(TERMBASE_FILE):
+        return ""
+    try:
+        with open(TERMBASE_FILE, 'r', encoding='utf-8') as f:
+            tb = json.load(f)
+        lines = ["БАТАЛСАН AI НЭР ТОМЬЁОНЫ САН:"]
+        for item in tb.get('approvedTerms', []):
+            lines.append(f"- {item['en']} -> «{item['mn']}» ({item.get('note', '')})")
+        lines.append("\n24 НОМЫН ӨГҮҮЛБЭР ЗҮЙН ДҮРЭМ:")
+        for rule in tb.get('syntaxRules', []):
+            lines.append(f"- {rule}")
+        return "\n".join(lines)
+    except Exception as e:
+        print(f"Notice loading ai-termbase.json: {e}", flush=True)
+        return ""
+
+
 def clean_html(raw_html):
-    clean = re.sub(r'<[^<]+?>', '', raw_html)
-    clean = clean.replace('&quot;', '"').replace('&#39;', "'").replace('&amp;', '&').replace('&nbsp;', ' ')
+    if not raw_html:
+        return ""
+    clean = re.sub(r'<[^<]+?>', ' ', raw_html)
+    clean = html_lib.unescape(clean)
+    clean = re.sub(r'\s+', ' ', clean)
     return clean.strip()
 
 
@@ -147,74 +182,116 @@ MONGOLIA_SIGNAL_TERMS = [
 
 AI_SIGNAL_TERMS = [
     'artificial intelligence', 'generative ai', 'machine learning', 'deep learning',
-    'llm', 'large language model', 'data center', 'datacenter', 'cloud', 'robot',
+    'llm', 'large language model', 'data center', 'datacenter', 'robot', 'humanoid',
     'chimege', 'egune', 'bolorsoft', 'neural', 'openai', 'anthropic', 'gemini',
-    'хиймэл оюун', 'их хэлний загвар', 'дата төв', 'үүлэн', 'робот', 'нейрон'
+    'deepseek', 'mistral', 'nvidia', 'agent', 'autonomy', 'autonomous',
+    'хиймэл оюун', 'их хэлний загвар', 'дата төв', 'робот', 'нейрон', 'агент'
 ]
 
 
 def is_candidate_pre_filtered(item):
-    """Reject off-topic noise (e.g. AI-92 fuel, non-Mongolia stories in Mongolia feeds) early."""
+    """Reject off-topic noise early before fetching full HTML."""
     text = f"{item.get('clean_title', '')} {item.get('desc', '')}".lower()
     for pat in OFFTOPIC_PATTERNS:
         if re.search(pat, text):
             return True, f"matched offtopic pattern {pat}"
 
+    now_utc = datetime.now(timezone.utc)
+    pub_dt = item.get('pub_dt')
+    if pub_dt is not None:
+        if pub_dt.tzinfo is None:
+            pub_dt = pub_dt.replace(tzinfo=timezone.utc)
+        max_age = 14 if item.get('default_category') == 'mongolia' else 5
+        if (now_utc - pub_dt).days > max_age:
+            return True, f"story older than {max_age}d ({pub_dt.date()})"
+
     if item.get('default_category') == 'mongolia':
-        now_utc = datetime.now(timezone.utc)
-        pub_dt = item.get('pub_dt')
-        if pub_dt is not None:
-            if pub_dt.tzinfo is None:
-                pub_dt = pub_dt.replace(tzinfo=timezone.utc)
-            if (now_utc - pub_dt).days > 14:
-                return True, f"mongolia feed story too old ({pub_dt.date()})"
         if not any(term in text for term in MONGOLIA_SIGNAL_TERMS):
-            return True, "mongolia feed story lacks explicit Mongolia/domestic signal"
+            return True, "mongolia feed story lacks explicit domestic signal"
         if not (any(term in text for term in AI_SIGNAL_TERMS) or re.search(r'\bai\b', text)):
-            return True, "mongolia feed story lacks explicit AI/tech signal in title/summary"
+            return True, "mongolia feed story lacks explicit AI/tech signal"
+    else:
+        if not (any(term in text for term in AI_SIGNAL_TERMS) or re.search(r'\bai\b', text)):
+            return True, "story lacks explicit AI/robotics signal"
 
     return False, ""
 
 
+def parse_pub_date(raw_date):
+    if not raw_date:
+        return datetime.now(timezone.utc)
+    raw_date = raw_date.strip()
+    try:
+        dt = parsedate_to_datetime(raw_date)
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except Exception:
+        pass
+    try:
+        iso = raw_date.replace('Z', '+00:00')
+        dt = datetime.fromisoformat(iso)
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except Exception:
+        return datetime.now(timezone.utc)
+
+
 def fetch_feed_items():
+    """Fetch items from both RSS 2.0 (<item>) and Atom (<entry>) primary feeds."""
     feed_results = {}
     seen_links = set()
 
     for feed in FEEDS:
         feed_name = feed['name']
         feed_results[feed_name] = []
-        req = urllib.request.Request(feed['url'], headers={'User-Agent': 'Mozilla/5.0'})
+        req = urllib.request.Request(feed['url'], headers={'User-Agent': USER_AGENT})
         try:
-            with urllib.request.urlopen(req, timeout=12) as resp:
+            with urllib.request.urlopen(req, timeout=14) as resp:
                 content = resp.read()
                 root = ET.fromstring(content)
-                items = root.findall('.//item')
+                rss_items = root.findall('.//item')
+                atom_entries = root.findall(f'.//{ATOM_NS}entry')
 
-                for item in items[:10]:
-                    title_elem = item.find('title')
-                    link_elem = item.find('link')
-                    pub_elem = item.find('pubDate')
-                    source_elem = item.find('source')
-                    desc_elem = item.find('description')
+                entries = rss_items[:15] if rss_items else atom_entries[:15]
+                for entry in entries:
+                    is_atom = (not rss_items)
+                    if is_atom:
+                        t_el = entry.find(f'{ATOM_NS}title')
+                        p_el = entry.find(f'{ATOM_NS}published')
+                        if p_el is None:
+                            p_el = entry.find(f'{ATOM_NS}updated')
+                        d_el = entry.find(f'{ATOM_NS}summary')
+                        if d_el is None:
+                            d_el = entry.find(f'{ATOM_NS}content')
+                        link = ""
+                        for lk in entry.findall(f'{ATOM_NS}link'):
+                            rel = lk.attrib.get('rel', 'alternate')
+                            href = lk.attrib.get('href', '').strip()
+                            if href and rel == 'alternate':
+                                link = href
+                                break
+                            if href and not link:
+                                link = href
+                        source_name = feed_name
+                    else:
+                        t_el = entry.find('title')
+                        lk_el = entry.find('link')
+                        p_el = entry.find('pubDate')
+                        s_el = entry.find('source')
+                        d_el = entry.find('description')
+                        link = (lk_el.text or '').strip() if lk_el is not None else ''
+                        source_name = (s_el.text or '').strip() if s_el is not None and s_el.text else feed_name
 
-                    if title_elem is None or not title_elem.text:
+                    if t_el is None or not t_el.text:
                         continue
-
-                    raw_title = title_elem.text
-                    clean_title = clean_headline(raw_title)
-                    link = link_elem.text if link_elem is not None else ""
-                    if not link or link in seen_links:
+                    if not link or 'news.google.com' in link or 'youtube.com' in link or 'youtu.be' in link:
+                        continue
+                    if link in seen_links:
                         continue
                     seen_links.add(link)
 
-                    source_name = source_elem.text if source_elem is not None and source_elem.text else feed_name
-
-                    try:
-                        dt = parsedate_to_datetime(pub_elem.text)
-                    except Exception:
-                        dt = datetime.now(timezone.utc)
-
-                    desc_text = clean_html(desc_elem.text) if desc_elem is not None and desc_elem.text else ""
+                    raw_title = t_el.text
+                    clean_title = clean_headline(raw_title)
+                    dt = parse_pub_date(p_el.text if p_el is not None else '')
+                    desc_text = clean_html(d_el.text) if d_el is not None and d_el.text else ''
 
                     feed_results[feed_name].append({
                         'raw_title': raw_title,
@@ -233,86 +310,231 @@ def fetch_feed_items():
     return feed_results
 
 
-def generate_article_with_gemini(gemini_key, item):
-    """Use Gemini 3.8 Flash to verify relevance and write authentic Mongolian journalism."""
+def fetch_full_article_body(url, min_chars=600, max_chars=9000):
+    """
+    Fetch primary article HTML, strip boilerplate, and return (final_url, body_text, inline_links).
+    Returns (None, '', []) if full article text (< min_chars) cannot be extracted.
+    """
+    if not url or 'news.google.com' in url or 'youtube.com' in url or 'youtu.be' in url:
+        return None, '', []
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
+        with urllib.request.urlopen(req, timeout=14) as resp:
+            final_url = resp.geturl() or url
+            raw_html = resp.read(700000).decode('utf-8', errors='ignore')
+    except Exception as e:
+        print(f"  Could not fetch source HTML ({url}): {e}", flush=True)
+        return None, '', []
+
+    if 'news.google.com' in final_url:
+        return None, '', []
+
+    # Prefer <article> or <main> region when present
+    region_match = (
+        re.search(r'<article\b[^>]*>(.*?)</article>', raw_html, flags=re.S | re.I)
+        or re.search(r'<main\b[^>]*>(.*?)</main>', raw_html, flags=re.S | re.I)
+    )
+    scope_html = region_match.group(1) if region_match else raw_html
+    scope_html = re.sub(
+        r'<(script|style|noscript|svg|nav|footer|header|aside|form|button)[^>]*>.*?</\1>',
+        ' ',
+        scope_html,
+        flags=re.S | re.I
+    )
+
+    # Extract useful external/primary links mentioned in the article body
+    found_links = []
+    seen_u = set()
+    for href, anchor in re.findall(r'<a[^>]+href=[\'"](https?://[^\'"]+)[\'"][^>]*>(.*?)</a>', scope_html, flags=re.S | re.I):
+        href = href.split('#')[0].strip()
+        if any(bad in href.lower() for bad in ('youtube.com', 'youtu.be', 'news.google.com', 'facebook.com/sharer', 'twitter.com/intent', 'linkedin.com/share')):
+            continue
+        anc_txt = clean_html(anchor)
+        if len(anc_txt) >= 3 and href not in seen_u:
+            seen_u.add(href)
+            found_links.append(f"{anc_txt}: {href}")
+            if len(found_links) >= 12:
+                break
+
+    paragraphs = []
+    for p_raw in re.findall(r'<(?:p|h2|h3|li)\b[^>]*>(.*?)</(?:p|h2|h3|li)>', scope_html, flags=re.S | re.I):
+        txt = clean_html(p_raw)
+        if len(txt) < 40:
+            continue
+        if any(noise in txt.lower() for noise in ('cookie policy', 'all rights reserved', 'sign up for our newsletter', 'privacy policy')):
+            continue
+        paragraphs.append(txt)
+
+    body_text = "\n\n".join(paragraphs).strip()
+    if len(body_text) < min_chars:
+        return None, '', []
+
+    return final_url, body_text[:max_chars], found_links
+
+
+def call_gemini_json(gemini_key, system_prompt, user_msg, temperature=0.25):
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key={gemini_key}"
+    payload = {
+        "systemInstruction": {"parts": [{"text": system_prompt}]},
+        "contents": [{"parts": [{"text": user_msg}]}],
+        "generationConfig": {
+            "response_mime_type": "application/json",
+            "temperature": temperature
+        }
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"}
+    )
+    with urllib.request.urlopen(req, timeout=45) as resp:
+        res_data = json.loads(resp.read().decode("utf-8"))
+        ans_text = res_data["candidates"][0]["content"]["parts"][0]["text"]
+        return json.loads(ans_text)
+
+
+def generate_article_with_gemini(gemini_key, item, primary_url, body_text, inline_links, termbase_block):
+    """
+    2-Pass Mongolian Journalism Generator:
+    Pass 1: Relevance check + fact-accurate Mongolian article from FULL primary source text.
+    Pass 2: 24-book Mongolian translation & syntax polish pass.
+    """
     default_cat = item.get('default_category', 'tech')
     mongolia_rule = ""
     if default_cat == 'mongolia':
         mongolia_rule = (
             "\nАНХААР («МОНГОЛД» булангийн хатуу шүүлт): Энэ мэдээ ЗӨВХӨН Монгол Улс дотор болж буй "
             "хиймэл оюун, их хэлний загвар, дата төв, үүлэн технологи эсвэл монгол хөгжүүлэгч, компанийн "
-            "хиймэл оюуны бүтээлийн тухай байвал л is_relevant=true болгоно. Хэрэв Солонгос (Сөүл), Европ, "
-            "АНУ зэрэг гадаад улсад болж байгаа үйл явдал, эсвэл АИ-92 шатахуун, түлшний импорт, уул уурхай, "
-            "ерөнхий улс төрийн мэдээ байвал ЗААВАЛ is_relevant=false гэж буцаа!"
+            "хиймэл оюуны бүтээлийн тухай байвал л is_relevant=true болгоно. Бусад улс эсвэл AI-тай хамаагүй "
+            "улс төр, эдийн засаг, түлш шатахууны мэдээ бол ЗААВАЛ is_relevant=false гэж буцаа!"
         )
 
-    system_prompt = f"""Чи бол 'AI Mongolia' цахим сэтгүүлийн тэргүүлэх шинжээч сэтгүүлч.
-Өгөгдсөн мэдээг эхлээд сэдвийн шалгуураар нягтлаад, тохирох бол чанартай монгол нийтлэл болгож JSON форматаар буцаа.
+    pass1_system = f"""Чи бол 'AI Mongolia' (ai.mongol.guru) технологийн сэтгүүлийн ахлах орчуулагч, редактор.
+Өгөгдсөн анхдагч эх сурвалжийн БҮТЭН ТЕКСТИЙГ уншаад, сэдвийн шалгуураар нягталж, баримтад 100% үнэнч монгол сэтгүүл зүйн нийтлэл бичээд JSON форматаар буцаа.
 
 СЭДВИЙН ШҮҮЛТ (is_relevant):
-- is_relevant: boolean. Мэдээ нь хиймэл оюун (AI), их хэлний загвар, робот, дата төв, AI бодлого эсвэл технологийн бүтээлтэй ЖИНХЭНЭЭРЭЭ холбоотой бол true. Хэрэв АИ-92/АИ-95 автобензин, түлшний импорт, уул уурхай, ан агнуур, ерөнхий улс төр зэрэг AI-тай хамаагүй мэдээ бол false болго.
-- reject_reason: string (хэрэв is_relevant=false бол товч шалтгаан, true бол хоосон "").{mongolia_rule}
+- is_relevant: boolean. Хиймэл оюун (AI), их хэлний загвар, робот, дата төв, AI чип, AI хууль бодлоготой ЖИНХЭНЭЭРЭЭ холбоотой бол true. Хамаагүй бол false.
+- reject_reason: string (is_relevant=false үед шалтгаан, true үед "").{mongolia_rule}
 
-ХАТУУ ШААРДЛАГУУД (is_relevant=true үед):
-1. title: 4-9 үг (дээд тал нь 70 тэмдэгт). Хэт олон сэдвийг таслалаар холбохгүй, гол үйл явдлыг оновчтой гаргасан амьд гарчиг.
-2. subtitle: Яг 1 богино өгүүлбэр (дээд тал нь 130 тэмдэгт).
-3. summary: 2-3 өгүүлбэртэй, гол агуулгыг товч бөгөөд тодорхой хураангуйлсан догол мөр.
-4. content: HTML хэлбэрээр бичсэн нийтлэлийн их бие.
-   - Эхний догол мөр: <p class="lead"><strong>...</strong> ...</p>
-   - 2-3 ширхэг <h3> дэд гарчигтай.
-   - Дэд гарчиг бүрийн дор 1-2 догол мөр дэлгэрэнгүй баримт.
-   - Агуулга дотор ямар ч <img> эсвэл <figure> БҮҮ хий (зураг коверт нэг л удаа орно).
-5. category: 'mongolia', 'tech', 'robotics', 'law', 'industry', 'interview', 'opinion'-ийн аль тохирох нь.
-6. categoryName: 'МОНГОЛД', 'AI ТЕХНОЛОГИ', 'РОБОТ', 'ХУУЛЬ & БОДЛОГО', 'САЛБАР & БИЗНЕС', 'ЯРИЛЦЛАГА & ХӨРӨГ', 'СУРВАЛЖЛАГА'-ын аль нэг.
-7. tags: 3-5 ширхэг түлхүүр үг (жишээ нь: ["OpenAI", "ChatGPT", "AI агент"]).
-8. image_prompt: Бодит гэрэл зургийн англи промпт (35mm documentary editorial photography, realistic cinematic lighting, highly detailed, photojournalism, no text, no infographics, no UI).
-9. image_caption: Зургийн тайлбар монголоор (1 богино өгүүлбэр).
+БАРИМТЫН ХАЛДАШГҮЙ ДҮРЭМ:
+1. Эх бичвэрт дурдсан бүх тоо, хувь, үнэ, бенчмарк, хугацаа, хүний нэр, эшлэлийг нэг бүрчлэн үнэн зөв буулга.
+2. Эх бичвэрт БАЙХГҮЙ «мэргэжилтнүүдийн үзэж байгаагаар», «шинжээчид онцолж байна», «судлаачдын тэмдэглэснээр», «шинэ эрин үе эхэллээ» гэх эзэнгүй хийсвэр өгүүлбэр ХЭЗЭЭ Ч БҮҮ ЗОХИО!
+3. content дотор гол бүтээгдэхүүн, судалгаа, компанийн нэр дээр анхдагч эх сурвалжийн шууд холбоосыг (<a href="{primary_url}" target="_blank" rel="noopener noreferrer">...</a> болон доорх холбоосуудаас тохирохыг) дор хаяж 1-3 газар ЗААВАЛ шигтгэ. YouTube болон news.google.com холбоос хэзээ ч бүү оруул.
+4. Агуулга дотор <img> эсвэл <figure> БҮҮ хий.
 
-ХЭЛНИЙ ХАТУУ ШҮҮЛТ:
-- Хиймэл оюунтай холбоотой үйлдлийг зөвхөн «хэрэглэх» гэж бичнэ (буруу хувилбар хориотой).
-- Үйлчлүүлэгчтэй харилцдаг AI-г «агент» гэнэ.
-- «веб», «гараг», «их хэлний загвар», «нейрон сүлжээ», «бүрд», «тасалж».
-- Модон үг хэллэг, орчуулгын дарангуйллыг халж, монгол хүн уншихад шууд ойлгогдох эелдэг, эрч хүчтэй найруулгаар бич."""
+БҮТЭЦ БА ТЭМДЭГТИЙН ХЯЗГААР:
+- title: 4-9 үг (дээд тал нь 70 тэмдэгт). Нэг гол үйл явдлыг хурц үйл үгээр илэрхийлсэн монгол сэтгүүл зүйн гарчиг.
+- subtitle: Яг 1 бүтэн өгүүлбэр (дээд тал нь 130 тэмдэгт). Гарчгийг давтахгүй гол тоо эсвэл үр дагаврыг нэмнэ.
+- summary: 2-3 өгүүлбэрээр хэн, юу хийв, ямар тоон үзүүлэлттэй вэ гэдгийг шууд хураангуйлна.
+- content: HTML их бие. Эхний догол мөр <p class="lead"><strong>...</strong> ...</p>, араас нь утга агуулсан тодорхой баримттай 2-3 ширхэг <h3> дэд гарчиг, тус бүр 1-2 баримтат <p> догол мөртэй.
+- category: 'mongolia', 'tech', 'robotics', 'law', 'industry', 'interview', 'opinion'-ийн аль тохирох нь.
+- tags: 3-5 ширхэг оновчтой түлхүүр үг.
+- image_prompt: 35mm documentary editorial photography in English, realistic cinematic lighting, authentic environment matching the story, photojournalism, no text, no infographics, no white background.
+- image_caption: Зургийн тайлбар монголоор (1 богино өгүүлбэр).
 
-    user_msg = f"Эх сурвалж: {item['source']}\nГарчиг: {item['clean_title']}\nАгуулгын тойм: {item['desc']}"
+{termbase_block}"""
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key={gemini_key}"
-    payload = {
-        "systemInstruction": {"parts": [{"text": system_prompt}]},
-        "contents": [{"parts": [{"text": user_msg}]}],
-        "generationConfig": {"response_mime_type": "application/json"}
-    }
+    links_str = "\n".join(inline_links[:8]) if inline_links else primary_url
+    pass1_user = (
+        f"Эх сурвалж: {item['source']}\n"
+        f"Анхдагч URL: {primary_url}\n"
+        f"Эх гарчиг: {item['clean_title']}\n"
+        f"Эх доторх холбоосууд:\n{links_str}\n\n"
+        f"АНХДАГЧ ЭХ СУРВАЛЖИЙН БҮТЭН БИЧВЭР:\n{body_text}"
+    )
 
-    req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        res_data = json.loads(resp.read().decode("utf-8"))
-        ans_text = res_data["candidates"][0]["content"]["parts"][0]["text"]
-        art_data = json.loads(ans_text)
-        return art_data
+    draft = call_gemini_json(gemini_key, pass1_system, pass1_user, temperature=0.25)
+    if not draft.get('is_relevant', True):
+        return draft
+
+    # Pass 2: 24-book Mongolian editorial critique & syntax polish
+    pass2_system = f"""Чи бол Б. Ринчен, Ц. Дамдинсүрэнгийн орчуулгын дэг болон 24 номын монгол найруулгын санд мэргэшсэн ерөнхий редактор.
+Доорх монгол технологийн мэдээний нооргийг анхдагч эхтэй нь тулгаж, БАРИМТ БА <a href> ХОЛБООСЫГ ХӨНДӨЛГҮЙГЭЭР монгол найруулгыг дээд зэргээр цэвэрлэж ижил JSON бүтцээр буцаа.
+
+ЗААВАЛ ЗАСАХ 7 ШАЛГУУР:
+1. Үйл үг суурьтай болго: «сайжруулалтыг хийсэн», «нэмэгдүүлэлт үзүүлсэн» гэх «-лт, -ц»-ээр царцсан нэр үгийг задалж «сайжруулсан», «нэмсэн» гэж үйл үгээр бич.
+2. Идэвхгүй «-гд» дагаврыг хал: «танилцуулагдлаа», «хөгжүүлэгдсэн» гэх махчлалыг эзэн биетэй идэвхтэй үйл үг болго («танилцууллаа», «хөгжүүлсэн»).
+3. Модон төгсгөлийг цэвэрлэ: Өгүүлбэрийн төгсгөл дэх «нь ... юм», «байгаа ажээ», «болж байгаа билээ», «боломжийг олгож байна» гэсэн орчуулгын хэвийг бүрэн арилга.
+4. Буруу махчлалыг устга: «хиймэл оюун ухаан» -> зөвхөн «хиймэл оюун»; локал/офлайн загварыг «орон нутгийн загвар» гэсэн байвал -> «төхөөрөмж дээрээ офлайн ажилладаг загвар»; «хэл дээр» -> «хэлээр»; «үндсэн дээр» -> «тулгуурлан».
+5. Эхэд байхгүй «мэргэжилтнүүдийн үзэж байгаагаар», «шинжээчид онцолж байна», «шинэ эрин үе» гэх хийсвэр ус орсон бол шууд хас.
+6. Тооны нэрийн ард олон тооны «-ууд/-үүд» дагавар залгасныг зас («3 загварууд» -> «3 загвар»).
+7. title яг 4-9 үг (<= 70 тэмдэгт, үг дундуур таслахгүй бүтэн өгүүлбэр/нэрлэсэн гарчиг), subtitle яг 1 бүтэн өгүүлбэр (<= 130 тэмдэгт), content дотор <a href="{primary_url}" ...> холбоос хэвээр хадгалагдсан эсэхийг баталгаажуул.
+
+{termbase_block}"""
+
+    pass2_user = (
+        f"АНХДАГЧ URL: {primary_url}\n"
+        f"ЭХ БИЧВЭРИЙН ЭХЛЭЛ (тулгах зорилгоор):\n{body_text[:3000]}\n\n"
+        f"ЗАСАХ МОНГОЛ НООРОГ JSON:\n{json.dumps(draft, ensure_ascii=False)}"
+    )
+
+    try:
+        polished = call_gemini_json(gemini_key, pass2_system, pass2_user, temperature=0.15)
+        polished['is_relevant'] = True
+        return polished
+    except Exception as e:
+        print(f"  Notice: Pass 2 polish fallback to Pass 1 draft ({e})", flush=True)
+        return draft
 
 
 def check_spelling_remote(mn_spell_key, text):
-    """Check text spelling via mn-spell API."""
+    """Check full Mongolian text spelling via utga.guru/api/spell (fallback mn-spell.vercel.app)."""
     if not mn_spell_key or not text:
         return True, []
-    url = "https://mn-spell.vercel.app/api/spell"
-    req = urllib.request.Request(
-        url,
-        data=json.dumps({"text": text}).encode("utf-8"),
-        headers={"Content-Type": "application/json", "x-spell-key": mn_spell_key}
+    plain = clean_html(text)
+    endpoints = [
+        "https://utga.guru/api/spell",
+        "https://mn-spell.vercel.app/api/spell"
+    ]
+    for url in endpoints:
+        req = urllib.request.Request(
+            url,
+            data=json.dumps({"text": plain}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "x-spell-key": mn_spell_key}
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                flagged = []
+                for item in data.get('results', []):
+                    if not item.get('ok'):
+                        w = item.get('word', '')
+                        # Only flag Cyrillic words (ignore Latin brand tokens)
+                        if re.search(r'[А-ЯӨҮЁа-яөүё]', w):
+                            flagged.append({
+                                'word': w,
+                                'suggestions': item.get('suggestions', [])[:4]
+                            })
+                return True, flagged
+        except Exception as e:
+            print(f"Notice mn-spell ({url}): {e}", flush=True)
+    return False, []
+
+
+def fix_flagged_spelling_with_gemini(gemini_key, art_data, flagged_items):
+    """Ask Gemini to fix genuine Mongolian spelling errors flagged by mn-spell in context."""
+    if not flagged_items:
+        return art_data
+    system_prompt = (
+        "Чи бол монгол зөв бичгийн дүрмийн хянагч. Доорх JSON нийтлэл дотор mn-spell шалгагчийн "
+        "илрүүлсэн алдаатай үгсийг хам сэдвээр нь зөв бичгийн дүрмийн дагуу зас. "
+        "Гадаад оноосон нэр, техникийн зөв товчлол болон <a href> HTML тагуудыг эвдэхгүйгээр "
+        "зөвхөн жинхэнэ монгол үгийн үсгийн алдааг засаад ижил JSON бүтцээр буцаа."
+    )
+    user_msg = (
+        f"mn-spell илрүүлсэн үгс ба санал:\n{json.dumps(flagged_items, ensure_ascii=False)}\n\n"
+        f"ЗАСАХ JSON:\n{json.dumps(art_data, ensure_ascii=False)}"
     )
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            flagged = [w['word'] for w in data.get('results', []) if not w.get('ok')]
-            return True, flagged
+        fixed = call_gemini_json(gemini_key, system_prompt, user_msg, temperature=0.1)
+        return fixed
     except Exception as e:
-        print(f"Notice mn-spell: {e}", flush=True)
-        return False, []
+        print(f"  Notice: spell-fix pass skipped ({e})", flush=True)
+        return art_data
 
 
 def sanitize_mongolian_text(text):
-    """Auto-correct common disallowed words with vowel-harmony inflections."""
+    """Auto-correct disallowed words & calques with vowel-harmony inflections."""
     if not isinstance(text, str):
         return text
     replacements = [
@@ -336,6 +558,16 @@ def sanitize_mongolian_text(text):
         (r'\b\u0430\u0448\u0438\u0433\u043b\u0430\u0436\b', 'хэрэглэж'),
         (r'\b\u0430\u0448\u0438\u0433\u043b\u0430\u043d\b', 'хэрэглэн'),
         (r'\b\u0430\u0448\u0438\u0433\u043b\u0430\u0445\b', 'хэрэглэх'),
+        (r'\b\u0430\u0448\u0438\u0433\u043b\u0430\u043d\u0430\b', 'хэрэглэнэ'),
+        (r'\bхиймэл оюун ухааныг\b', 'хиймэл оюуныг'),
+        (r'\bхиймэл оюун ухааны\b', 'хиймэл оюуны'),
+        (r'\bхиймэл оюун ухаанд\b', 'хиймэл оюунд'),
+        (r'\bхиймэл оюун ухаанаар\b', 'хиймэл оюунаар'),
+        (r'\bхиймэл оюун ухаантай\b', 'хиймэл оюунтай'),
+        (r'\bхиймэл оюун ухаан\b', 'хиймэл оюун'),
+        (r'\bорон нутгийн загвар', 'төхөөрөмж дээрх загвар'),
+        (r'\bорон нутгийн хиймэл оюун', 'төхөөрөмж дээрх хиймэл оюун'),
+        (r'\bорон нутгийн LLM\b', 'төхөөрөмж дээрх LLM'),
         (r'\bвэб\b', 'веб'),
         (r'\bгариг\b', 'гараг'),
         (r'\bбүрт\b', 'бүрд'),
@@ -344,14 +576,13 @@ def sanitize_mongolian_text(text):
     for pattern, rep in replacements:
         def _keep_case(m, r=rep):
             w = m.group(0)
-            return r.capitalize() if w and w[0].isupper() else r
+            return r[0].upper() + r[1:] if w and w[0].isupper() else r
         text = re.sub(pattern, _keep_case, text, flags=re.IGNORECASE)
     return text
 
 
 def resize_and_optimize_image(in_path, out_path):
     """Resize image to 1200x675 and compress to JPEG < 140KB."""
-    # 1. Try Pillow (for GitHub Actions)
     try:
         from PIL import Image
         with Image.open(in_path) as im:
@@ -379,7 +610,6 @@ def resize_and_optimize_image(in_path, out_path):
     except ImportError:
         pass
 
-    # 2. Try ffmpeg (for local macOS)
     if shutil.which("ffmpeg"):
         try:
             subprocess.run([
@@ -391,7 +621,6 @@ def resize_and_optimize_image(in_path, out_path):
         except Exception:
             pass
 
-    # 3. Fallback copy
     shutil.copy(in_path, out_path)
     return True
 
@@ -492,7 +721,7 @@ def is_clean_editorial_photo(img_path, max_white_border=0.45):
     return True, "ok"
 
 
-def ensure_editorial_photo(bfl_key, art_id, cat_id, image_prompt, source_url):
+def ensure_editorial_photo(bfl_key, art_id, image_prompt, source_url):
     """Create or retrieve a genuine, non-white-background documentary photo."""
     os.makedirs(IMAGES_DIR, exist_ok=True)
     rel_path = f"/images/articles/{art_id}.jpg"
@@ -504,7 +733,6 @@ def ensure_editorial_photo(bfl_key, art_id, cat_id, image_prompt, source_url):
             return rel_path
         os.remove(abs_path)
 
-    # Step 1: Generate authentic 16:9 photo via BFL FLUX (retry once with dark moody scene if white border)
     if bfl_key and image_prompt:
         print(f"Generating BFL FLUX editorial photo for {art_id}...", flush=True)
         for attempt in range(2):
@@ -519,13 +747,16 @@ def ensure_editorial_photo(bfl_key, art_id, cat_id, image_prompt, source_url):
             if os.path.exists(abs_path):
                 os.remove(abs_path)
 
-    # Step 2: Try extracting source og:image ONLY if it passes white-border & landscape validation
     if source_url and source_url.startswith("http") and "news.google.com" not in source_url:
         try:
-            req = urllib.request.Request(source_url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=6) as resp:
-                html = resp.read(200000).decode("utf-8", errors="ignore")
-            m = re.search(r"<meta[^>]+(?:property|name)=[\x27\"](?:og:image|twitter:image)[\x27\"][^>]+content=[\x27\"](https?://[^\x27\"]+)[\x27\"]", html, re.I)
+            req = urllib.request.Request(source_url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                html = resp.read(250000).decode("utf-8", errors="ignore")
+            m = re.search(
+                r"<meta[^>]+(?:property|name)=[\x27\"](?:og:image|twitter:image)[\x27\"][^>]+content=[\x27\"](https?://[^\x27\"]+)[\x27\"]",
+                html,
+                re.I
+            )
             if m:
                 img_url = m.group(1)
                 if "unsplash.com" not in img_url:
@@ -543,12 +774,29 @@ def ensure_editorial_photo(bfl_key, art_id, cat_id, image_prompt, source_url):
         except Exception:
             pass
 
-    # Never duplicate an existing fallback image onto a new article
     return None
 
 
+def ensure_primary_inline_link(content, primary_url, source_name):
+    """Guarantee at least one clean inline <a href> to primary_url if Gemini omitted it."""
+    if not content or not primary_url:
+        return content
+    if '<a ' in content and 'href=' in content:
+        return content
+    # Inject primary link onto the source name or at the end of the lead paragraph
+    safe_link = f'<a href="{primary_url}" target="_blank" rel="noopener noreferrer">{source_name}</a>'
+    if source_name in content:
+        return content.replace(source_name, safe_link, 1)
+    return re.sub(
+        r'(</p>)',
+        f' ({safe_link}-ийн мэдээллээр).\\1',
+        content,
+        count=1
+    )
+
+
 def run_pipeline():
-    print("=== STARTING AUTONOMOUS AI NEWS PIPELINE ===", flush=True)
+    print("=== STARTING AUTONOMOUS AI NEWS PIPELINE (2-PASS EDITORIAL) ===", flush=True)
 
     keys = load_api_keys()
     gemini_key = keys['GEMINI_API_KEY']
@@ -558,6 +806,8 @@ def run_pipeline():
     if not gemini_key:
         print("ERROR: GEMINI_API_KEY is not configured! Cannot synthesize articles.", flush=True)
         sys.exit(1)
+
+    termbase_block = load_termbase_prompt_block()
 
     if os.path.exists(ARTICLES_FILE):
         with open(ARTICLES_FILE, 'r', encoding='utf-8') as f:
@@ -575,9 +825,8 @@ def run_pipeline():
 
     selected_candidates = []
     seen_candidate_slugs = set()
-    priority_order = [f['name'] for f in FEEDS]
-
-    for feed_name in priority_order:
+    for feed in FEEDS:
+        feed_name = feed['name']
         items = feed_data.get(feed_name, [])
         added_for_feed = 0
         for it in items:
@@ -587,7 +836,6 @@ def run_pipeline():
                 continue
             skip, reason = is_candidate_pre_filtered(it)
             if skip:
-                print(f"Pre-filtered [{feed_name}] {it['clean_title']}: {reason}", flush=True)
                 continue
             seen_candidate_slugs.add(slug)
             selected_candidates.append(it)
@@ -595,15 +843,14 @@ def run_pipeline():
             if added_for_feed >= 2:
                 break
 
-    print(f"Selected {len(selected_candidates)} filtered candidates for ingestion.", flush=True)
+    print(f"Selected {len(selected_candidates)} pre-filtered candidates for full-body verification.", flush=True)
 
     new_articles = []
     mongolia_added = 0
-    # Ingest up to 4 high-impact articles per scheduled run across categories
+
     for item in selected_candidates:
         if len(new_articles) >= 4:
             break
-
         if item.get('default_category') == 'mongolia' and mongolia_added >= 1:
             continue
 
@@ -612,19 +859,41 @@ def run_pipeline():
         if slug in existing_slugs:
             continue
 
-        print(f"\nProcessing story: [{item['source']}] {en_title}...", flush=True)
+        print(f"\nFetching primary source: [{item['source']}] {en_title}...", flush=True)
+        primary_url, body_text, inline_links = fetch_full_article_body(item['link'], min_chars=600)
+        if not primary_url or not body_text:
+            print(f"  Skipping: primary article body < 600 chars (refusing to invent facts).", flush=True)
+            continue
+        if primary_url in existing_urls:
+            continue
+        print(f"  Extracted {len(body_text)} chars & {len(inline_links)} inline links from {primary_url}", flush=True)
 
         try:
-            art_data = generate_article_with_gemini(gemini_key, item)
+            art_data = generate_article_with_gemini(
+                gemini_key, item, primary_url, body_text, inline_links, termbase_block
+            )
         except Exception as e:
-            print(f"Failed to generate article with Gemini: {e}", flush=True)
+            print(f"  Failed Gemini 2-pass generation: {e}", flush=True)
             continue
 
         if not art_data.get('is_relevant', True):
-            print(f"Rejected off-topic story: {en_title} | reason={art_data.get('reject_reason', '')}", flush=True)
+            print(f"  Rejected off-topic story: {en_title} | reason={art_data.get('reject_reason', '')}", flush=True)
             continue
 
-        # Sanitize language
+        # Full-article mn-spell check + targeted Gemini correction pass
+        if mn_spell_key:
+            combined_text = " ".join([
+                str(art_data.get('title', '')),
+                str(art_data.get('subtitle', '')),
+                str(art_data.get('summary', '')),
+                str(art_data.get('image_caption', '')),
+                str(art_data.get('content', '')),
+            ])
+            _, flagged = check_spelling_remote(mn_spell_key, combined_text)
+            if flagged:
+                print(f"  mn-spell flagged {len(flagged)} words {[x['word'] for x in flagged[:8]]} -> running fix pass...", flush=True)
+                art_data = fix_flagged_spelling_with_gemini(gemini_key, art_data, flagged)
+
         mn_title = sanitize_mongolian_text(art_data.get('title', '').strip())
         mn_subtitle = sanitize_mongolian_text(art_data.get('subtitle', '').strip())
         summary = sanitize_mongolian_text(art_data.get('summary', '').strip())
@@ -632,32 +901,27 @@ def run_pipeline():
         if not mn_title or not summary or not content:
             continue
 
-        # Check guard constraints
+        # Strip any accidental YouTube or Google News redirect links from content
+        content = re.sub(
+            r'<a[^>]+href=[\'"]https?://(?:www\.)?(?:youtube\.com|youtu\.be|news\.google\.com)[^\'"]*[\'"][^>]*>(.*?)</a>',
+            r'\1',
+            content,
+            flags=re.S | re.I
+        )
+        content = ensure_primary_inline_link(content, primary_url, item['source'])
+
         title_words = len(mn_title.split())
         title_chars = len(mn_title)
         if title_words > 10 or title_chars > 75:
-            words = mn_title.split()[:9]
-            mn_title = ' '.join(words)
-            if len(mn_title) > 74:
-                mn_title = mn_title[:74].rstrip()
+            print(f"  Skipping story with overlong headline ({title_words}w/{title_chars}c): {mn_title}", flush=True)
+            continue
 
         if len(mn_subtitle) > 140:
-            sentences = re.split(r'[.!?]', mn_subtitle)
-            mn_subtitle = sentences[0].strip() + '.'
-            if len(mn_subtitle) > 140:
-                mn_subtitle = mn_subtitle[:136].rstrip() + '...'
+            sentences = [s.strip() for s in re.split(r'[.!?]', mn_subtitle) if s.strip()]
+            mn_subtitle = (sentences[0] + '.') if sentences else mn_subtitle[:136].rsplit(' ', 1)[0] + '.'
 
         if mn_title.lower() in existing_titles:
             continue
-
-        if item.get('default_category') == 'mongolia':
-            mongolia_added += 1
-
-        # Run mn-spell check
-        if mn_spell_key:
-            _, flagged = check_spelling_remote(mn_spell_key, f"{mn_title} {summary}")
-            if flagged:
-                print(f"mn-spell notice: flagged words {flagged}", flush=True)
 
         now_ub = datetime.now(timezone(timedelta(hours=8)))
         date_str = now_ub.strftime('%Y-%m-%d')
@@ -669,7 +933,9 @@ def run_pipeline():
             seq += 1
             art_id = f"art-{now_ub.strftime('%Y%m%d')}-{(int(time.time()) + seq) % 10000:04d}"
 
-        cat_id = item.get('default_category') or art_data.get('category', 'tech')
+        cat_id = art_data.get('category') or item.get('default_category', 'tech')
+        if item.get('default_category') == 'mongolia':
+            cat_id = 'mongolia'
         if cat_id not in ['mongolia', 'tech', 'robotics', 'law', 'industry', 'interview', 'opinion']:
             cat_id = 'tech'
 
@@ -684,21 +950,25 @@ def run_pipeline():
         }
         cat_name = cat_names.get(cat_id, 'AI ТЕХНОЛОГИ')
 
-        image_prompt = art_data.get('image_prompt', '')
-        cover_img = ensure_editorial_photo(bfl_key, art_id, cat_id, image_prompt, item.get('link', ''))
-        if not cover_img:
-            print(f"Skipping [{item['source']}] {mn_title}: no clean unique editorial photo available", flush=True)
-            continue
-
-        mn_caption = sanitize_mongolian_text(art_data.get('image_caption', f"{item['source']} - {mn_title}").strip())
         if cat_id == 'mongolia':
             check_mn = f"{mn_title} {mn_subtitle}".lower()
             if any(k in check_mn for k in ('шатахуун', 'түлш', 'бензин', 'дизель', 'аи-92', 'аи-95')):
-                print(f"Skipping off-topic mongolia story: {mn_title}", flush=True)
                 continue
-            if not any(k in check_mn for k in ('монгол', 'улаанбаатар', 'цхххя', 'чимэгэ', 'эгүнэ')):
-                print(f"Skipping non-domestic mongolia story: {mn_title}", flush=True)
+            if not any(k in check_mn for k in ('монгол', 'улаанбаатар', 'цхххя', 'чимэгэ', 'эгүнэ', 'болорсофт')):
                 continue
+
+        image_prompt = art_data.get('image_prompt', '')
+        cover_img = ensure_editorial_photo(bfl_key, art_id, image_prompt, primary_url)
+        if not cover_img:
+            print(f"  Skipping [{item['source']}] {mn_title}: no clean unique editorial photo available", flush=True)
+            continue
+
+        if cat_id == 'mongolia':
+            mongolia_added += 1
+
+        mn_caption = sanitize_mongolian_text(art_data.get('image_caption', f"{item['source']} — {mn_title}").strip())
+        plain_words = len(clean_html(content).split())
+        est_min = max(3, min(12, round(plain_words / 160)))
 
         art_obj = {
             'id': art_id,
@@ -708,10 +978,10 @@ def run_pipeline():
             'category': cat_id,
             'categoryName': cat_name,
             'primarySource': item['source'],
-            'primarySourceUrl': item['link'],
+            'primarySourceUrl': primary_url,
             'publishedAt': date_str,
             'publishedTime': time_str,
-            'readTime': '5 мин унших',
+            'readTime': f'{est_min} мин',
             'tags': art_data.get('tags', [item['source'], cat_name, 'AI 2026']),
             'rank': len(new_articles) + 1,
             'coverImage': cover_img,
@@ -723,19 +993,19 @@ def run_pipeline():
             'summary': summary,
             'content': content,
             'sources': [
-                {'name': item['source'], 'url': item['link']}
+                {'name': item['source'], 'url': primary_url}
             ]
         }
 
         new_articles.append(art_obj)
         existing_ids.add(art_id)
         existing_slugs.add(slug)
+        existing_urls.add(primary_url)
         existing_titles.add(mn_title.lower())
         print(f" -> Successfully ingested: [{item['source']}] {mn_title}", flush=True)
 
     if new_articles:
         print(f"\nAdding {len(new_articles)} new articles to articles.json...", flush=True)
-        # Keep weekly review or lead at top, insert new daily news right after lead
         insert_idx = 1 if len(articles) > 0 and (articles[0].get('category') == 'review' or articles[0].get('isMainLead')) else 0
         updated_articles = articles[:insert_idx] + new_articles + articles[insert_idx:]
 

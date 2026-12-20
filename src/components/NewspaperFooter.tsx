@@ -52,7 +52,7 @@ export const NewspaperFooter: React.FC = () => {
                 <span>РЕДАКЦИЙН СТАНДАРТ</span>
               </div>
               <p>
-                AI Mongolia нь хиймэл оюун ухаан, дэвшилтэт технологийн салбарын мэдээлэл, техникийн шинжилгээ, зах зээлийн судалгааг олон нийтэд хүргэдэг мэргэшсэн цахим сэтгүүл юм. Манай редакц зөвхөн баталгаажсан өгөгдөл, албан ёсны судалгааны тайлангуудад тулгуурлан мэдээллийг нийтэлдэг.
+                AI Mongolia бол хиймэл оюун, дэвшилтэт технологийн мэдээ, техникийн шинжилгээ, зах зээлийн судалгааг хүргэдэг мэргэшсэн цахим сэтгүүл. Манай редакц баталгаажсан өгөгдөл, албан ёсны судалгааны тайланд тулгуурлан нийтэлдэг.
               </p>
             </div>
 
@@ -93,6 +93,9 @@ export const NewspaperFooter: React.FC = () => {
                 </div>
                 <ul className="space-y-2 text-neutral-400">
                   <li>
+                    • <Link href="/zagvaruud" prefetch={false} className="hover:text-white underline">2026 AI загварын самбар</Link>
+                  </li>
+                  <li>
                     • <Link href="/tuhai" prefetch={false} className="hover:text-white underline">Бидний тухай</Link>
                   </li>
                   <li>
@@ -109,7 +112,7 @@ export const NewspaperFooter: React.FC = () => {
             </div>
 
             <div className="pt-6 text-[10px] text-neutral-400 font-mono">
-              ENGINEERED FOR DEEP TECH INTELLIGENCE MONGOLIA
+              AI MONGOLIA // ARTIFICIAL INTELLIGENCE JOURNAL
             </div>
           </div>
         </div>

@@ -10,19 +10,26 @@ import {
 import { NewspaperHeader } from '@/components/NewspaperHeader';
 import { NewspaperFooter } from '@/components/NewspaperFooter';
 import { ArticleActions } from '@/components/ArticleActions';
+import {
+  ArticleBodyWithLightbox,
+  ArticleTocBox,
+  ReadingProgressBar,
+} from '@/components/ArticleInteractiveReader';
+import type { ArticleTocItem } from '@/lib/articleHtml';
 import { NewsArticle, ArticleCardData, NAV_SECTIONS } from '@/data/types';
 import { sectionPath, searchPath } from '@/data/sections';
 
 interface Props {
   article: NewsArticle;
-  /** Зургийн хэмжээ нэмсэн нийтлэлийн бие (серверт бэлтгэнэ) */
+  /** Зургийн хэмжээ болон дэд гарчгийн id нэмсэн нийтлэлийн бие (серверт бэлтгэнэ) */
   contentHtml: string;
+  toc?: ArticleTocItem[];
   coverSize: { width: number; height: number } | null;
   publishedIso?: string;
   prevArticle: ArticleCardData | null;
   nextArticle: ArticleCardData | null;
   relatedArticles: ArticleCardData[];
-  /** Хамгийн сүүлд нийтлэгдсэн 5 мэдээ (хандалт тоолдоггүй тул огноогоор) */
+  /** Хамгийн сүүлд нийтлэгдсэн 5 мэдээ */
   latestArticles: ArticleCardData[];
   moreStories: ArticleCardData[];
 }
@@ -30,6 +37,7 @@ interface Props {
 export function ArticleDetail({
   article,
   contentHtml,
+  toc = [],
   coverSize,
   publishedIso,
   prevArticle,
@@ -40,6 +48,7 @@ export function ArticleDetail({
 }: Props) {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAF7] text-black font-sans selection:bg-[#00FF66] selection:text-black">
+      <ReadingProgressBar />
       <NewspaperHeader activeSection={article.category} />
 
       <div className="bg-neutral-900 text-white border-b-2 border-black">
@@ -70,13 +79,16 @@ export function ArticleDetail({
             )}
           </nav>
 
-          <ArticleActions />
+          <ArticleActions title={article.title} />
         </div>
       </div>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <article className="lg:col-span-8 bg-white border-2 border-black p-6 sm:p-10 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+          <article
+            id="main-article-card"
+            className="lg:col-span-8 bg-white border-2 border-black p-6 sm:p-10 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]"
+          >
             <header className="pb-6 mb-4">
               <div className="flex items-center gap-2 font-mono text-xs font-bold text-emerald-700 uppercase tracking-wider mb-3">
                 <span>/// {article.categoryName}</span>
@@ -116,32 +128,13 @@ export function ArticleDetail({
               )}
             </header>
 
-            <div className="mb-6 space-y-2">
-              <div className="w-full overflow-hidden flex items-center justify-center">
-                <img
-                  src={article.coverImage}
-                  alt={article.title}
-                  width={coverSize?.width}
-                  height={coverSize?.height}
-                  fetchPriority="high"
-                  decoding="async"
-                  className="max-h-[540px] max-w-full w-auto h-auto object-contain mx-auto"
-                />
-              </div>
-              {article.imageCaption && (
-                <p className="text-xs font-sans text-neutral-500 mt-2">
-                  // {article.imageCaption}
-                </p>
-              )}
-            </div>
-
-            <div className="text-base sm:text-lg text-neutral-800 leading-relaxed font-serif mb-8 border-l-2 border-emerald-600 pl-4 py-1 italic">
-              {article.summary}
-            </div>
-
-            <div
-              className="article-body"
-              dangerouslySetInnerHTML={{ __html: contentHtml }}
+            <ArticleBodyWithLightbox
+              coverImage={article.coverImage}
+              title={article.title}
+              imageCaption={article.imageCaption}
+              coverSize={coverSize}
+              summary={article.summary}
+              contentHtml={contentHtml}
             />
 
             {article.sources && article.sources.length > 0 && (
@@ -207,6 +200,8 @@ export function ArticleDetail({
           </article>
 
           <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-6">
+            <ArticleTocBox toc={toc} />
+
             <div className="bg-white border-2 border-black p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
               <div className="flex items-center justify-between pb-3 mb-4 border-b-2 border-black">
                 <div className="flex items-center gap-2">

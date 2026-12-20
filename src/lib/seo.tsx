@@ -4,7 +4,7 @@ export const SITE_URL = 'https://ai.mongol.guru';
 export const SITE_NAME = 'AI Mongolia';
 export const SITE_TITLE = 'AI Mongolia — Хиймэл оюуны (AI) мэдээ монгол хэлээр';
 export const SITE_DESCRIPTION =
-  'Хиймэл оюун ухааны өдөр тутмын мэдээ, шинжилгээ, зурагт тойм монгол хэлээр: шинэ AI загвар, робот, хууль бодлого, бизнес, ярилцлага.';
+  'Хиймэл оюуны өдөр тутмын мэдээ, шинжилгээ, зурагт тойм монгол хэлээр: шинэ AI загвар, робот, хууль бодлого, бизнес, ярилцлага.';
 export const DEFAULT_OG_IMAGE = {
   url: `${SITE_URL}/og-image.png`,
   width: 1200,

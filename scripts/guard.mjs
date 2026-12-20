@@ -129,6 +129,7 @@ try {
   const seenCovers = new Map();
   const seenHashes = new Map();
   const bannedStemRe = new RegExp('\\b\\u0430\\u0448\\u0438\\u0433\\u043b\\u0430\\w*', 'i');
+  const bannedCalqueRe = /хиймэл оюун ухаан|орон нутгийн\s+(?:загвар|хиймэл оюун|LLM)/i;
   const mongoliaOfftopicRe = /(?:^|\s)(?:аи-?9[25]|шатахуун|түлш|бензин|дизель)/i;
 
   for (const a of articles) {
@@ -169,6 +170,24 @@ try {
       const val = a[field];
       if (typeof val === 'string' && bannedStemRe.test(val)) {
         errors.push(`articles.json [${a.id}] (${field}): Хориотой үгийн язгуур илэрлээ («хэрэглэ-» гэж засна уу)`);
+      }
+      if (typeof val === 'string' && bannedCalqueRe.test(val)) {
+        errors.push(`articles.json [${a.id}] (${field}): Буруу махчилсан орчуулга («хиймэл оюун ухаан» эсвэл «орон нутгийн загвар») илэрлээ`);
+      }
+    }
+
+    // 2026-12-21-ээс хойших шинэ нийтлэлүүдэд YouTube болон news.google.com дамжих холбоос хориглож, доторх <a href> шаардана
+    if (a.publishedAt >= '2026-12-21') {
+      if (typeof a.primarySourceUrl === 'string' && /news\.google\.com|youtube\.com|youtu\.be/i.test(a.primarySourceUrl)) {
+        errors.push(`articles.json [${a.id}]: primarySourceUrl дотор news.google.com эсвэл YouTube холбоос хориотой (${a.primarySourceUrl})`);
+      }
+      if (typeof a.content === 'string') {
+        if (!/<a\s+[^>]*href=['"]https?:\/\//i.test(a.content)) {
+          errors.push(`articles.json [${a.id}]: Шинэ нийтлэлийн content дотор анхдагч эх сурвалжийн <a href> холбоос байх ёстой`);
+        }
+        if (/href=['"]https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be|news\.google\.com)/i.test(a.content)) {
+          errors.push(`articles.json [${a.id}]: content дотор YouTube эсвэл news.google.com холбоос хориотой`);
+        }
       }
     }
 

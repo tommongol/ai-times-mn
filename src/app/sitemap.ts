@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'daily' as const,
       priority: 0.8,
     })),
+    { url: `${SITE_URL}/zagvaruud`, lastModified: latestDate(ARTICLES), changeFrequency: 'weekly', priority: 0.7 },
     { url: `${SITE_URL}/tuhai`, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${SITE_URL}/tovhimol`, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${SITE_URL}/nuutslal`, changeFrequency: 'yearly', priority: 0.2 },

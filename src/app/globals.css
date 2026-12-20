@@ -84,6 +84,7 @@
   line-height: 1.35 !important;
   color: #111 !important;
   margin: 1.8em 0 0.6em !important;
+  scroll-margin-top: 28px;
   padding: 0 !important;
   border: 0 !important;
   border-bottom: 0 !important;
@@ -130,6 +131,11 @@
   border: 1px solid #e5e7eb !important;
   border-radius: 3px !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+  cursor: zoom-in;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.article-body figure img:hover {
+  border-color: #111827 !important;
 }
 .article-body figcaption {
   font-family: var(--font-sans), sans-serif;

@@ -15,7 +15,7 @@ import {
   pageAlternates,
 } from '@/lib/seo';
 import { publicImageSize } from '@/lib/imageSize';
-import { enhanceArticleHtml } from '@/lib/articleHtml';
+import { prepareArticleContent } from '@/lib/articleHtml';
 import { getSection, sectionPath } from '@/data/sections';
 
 function findArticle(rawId: string): NewsArticle | null {
@@ -179,12 +179,15 @@ export default async function ArticleDetailPage({
     ],
   };
 
+  const { contentHtml, toc } = prepareArticleContent(article.content);
+
   return (
     <>
       <JsonLd data={articleJsonLd} />
       <ArticleDetail
         article={article}
-        contentHtml={enhanceArticleHtml(article.content)}
+        contentHtml={contentHtml}
+        toc={toc}
         coverSize={coverSize}
         publishedIso={published}
         prevArticle={prevArticle}

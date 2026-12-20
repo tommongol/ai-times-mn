@@ -204,7 +204,7 @@ export function NewsletterPageClient() {
               </button>
 
               <p className="text-xs text-neutral-500 leading-relaxed">
-                Таны мэдээллийг зөвхөн товхимол илгээхэд ашиглана, гуравдагч этгээдэд дамжуулахгүй.
+                Таны мэдээллийг зөвхөн товхимол илгээхэд хэрэглэнэ, гуравдагч этгээдэд дамжуулахгүй.
               </p>
             </form>
           )}
