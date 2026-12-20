@@ -124,7 +124,7 @@ def load_api_keys():
     return keys
 
 
-def load_termbase_prompt_block():
+def load_termbase_prompt_block(category='tech'):
     """Format src/data/ai-termbase.json into a compact prompt instruction block."""
     if not os.path.exists(TERMBASE_FILE):
         return ""
@@ -137,6 +137,13 @@ def load_termbase_prompt_block():
         lines.append("\n24 НОМЫН ӨГҮҮЛБЭР ЗҮЙН ДҮРЭМ:")
         for rule in tb.get('syntaxRules', []):
             lines.append(f"- {rule}")
+        if tb.get('journalismStyleRules'):
+            lines.append("\nМОНГОЛЫН ШИЛДЭГ 13 СЭТГҮҮЛЧИЙН БИЧЛЭГИЙН ХЭВ МАЯГ (baabar.mn 5,362 нийтлэлийн дэг):")
+            for srule in tb.get('journalismStyleRules', []):
+                lines.append(f"- {srule}")
+        voices = tb.get('sectionVoices', {})
+        if category in voices:
+            lines.append(f"\nЭНЭ БУЛАНГИЙН ({category}) СЭТГҮҮЛЧИЙН ӨНГӨ:\n- {voices[category]}")
         return "\n".join(lines)
     except Exception as e:
         print(f"Notice loading ai-termbase.json: {e}", flush=True)
@@ -868,9 +875,11 @@ def run_pipeline():
             continue
         print(f"  Extracted {len(body_text)} chars & {len(inline_links)} inline links from {primary_url}", flush=True)
 
+        cat_hint = item.get('default_category', 'tech')
+        cat_termbase_block = load_termbase_prompt_block(cat_hint)
         try:
             art_data = generate_article_with_gemini(
-                gemini_key, item, primary_url, body_text, inline_links, termbase_block
+                gemini_key, item, primary_url, body_text, inline_links, cat_termbase_block
             )
         except Exception as e:
             print(f"  Failed Gemini 2-pass generation: {e}", flush=True)
